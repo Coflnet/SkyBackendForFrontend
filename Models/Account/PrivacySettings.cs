@@ -21,7 +21,7 @@ namespace Coflnet.Sky.Commands.Shared
                 + @"|\s*(?:Master Mode )?The Catacombs - (?:Floor [IVX]+|Entrance)\s*$" // dungeon run completed (floor header of the end summary)
                 + @"|\s*Team Score: \d+ \(" // dungeon run score
                 + @"|\s*KUUDRA DOWN!\s*$" // kuudra run won (centered end banner, run length)
-                + @"|\s*(?:WOOD|GOLD|DIAMOND|EMERALD|OBSIDIAN|BEDROCK) CHEST REWARDS" // dungeon reward chest actually opened
+                + @"|\s*(?:WOOD|GOLD|DIAMOND|EMERALD|OBSIDIAN|BEDROCK|PAID|FREE) CHEST REWARDS" // dungeon and kuudra (paid/free) reward chest actually opened
                 + @"|\s+(?:EXCAVATION COMPLETE|Fossil Essence)" // fossil excavation summary header and the essence reward line (essence never touches inventory or sacks)
                 + @"|can't find a player by the name of|That player is not online, try another user" // autotip corrections
                 + @"|\s*(?:✦ )?CRYSTAL FOUND \(\d/5\)|(?:✦ )?You placed the \w+ Crystal!|\s*CRYSTAL NUCLEUS LOOT BUNDLE" // Crystal Nucleus run: crystal found, placed, loot bundle earned
