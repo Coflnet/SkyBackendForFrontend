@@ -19,6 +19,8 @@ namespace Coflnet.Sky.Commands.Shared;
 public interface ISniperClient
 {
     Task<List<Sniper.Client.Model.PriceEstimate>> GetPrices(IEnumerable<SaveAuction> auctionRepresent, bool includeSelfLearning = true);
+    Task<List<Sniper.Client.Model.PriceEstimate>> GetInventoryPrices(IEnumerable<SaveAuction> auctionRepresent, bool includeSelfLearning)
+        => GetPrices(auctionRepresent, includeSelfLearning);
     Task<Dictionary<string, long>> GetCleanPrices();
 }
 
@@ -30,6 +32,8 @@ public class SniperClient : ISniperClient, IDisposable
     private readonly MemoryCache priceCache = new(new MemoryCacheOptions { SizeLimit = 128 });
     private static readonly TimeSpan FreshCacheDuration = TimeSpan.FromSeconds(1);
     private static readonly TimeSpan StaleCacheDuration = TimeSpan.FromSeconds(30);
+    private static readonly Prometheus.Counter omittedInventorySlots = Prometheus.Metrics.CreateCounter(
+        "sky_api_sniper_omitted_slots_total", "Inventory slots omitted from outbound Sniper price requests");
 
     private sealed record CacheEntry(DateTimeOffset CreatedAt, List<Sniper.Client.Model.PriceEstimate> Prices);
 
@@ -40,12 +44,32 @@ public class SniperClient : ISniperClient, IDisposable
         this.logger = logger;
     }
 
-    public async Task<List<Sniper.Client.Model.PriceEstimate>> GetPrices(IEnumerable<SaveAuction> auctionRepresent, bool includeSelfLearning = true)
+    public Task<List<Sniper.Client.Model.PriceEstimate>> GetPrices(IEnumerable<SaveAuction> auctionRepresent, bool includeSelfLearning = true)
+        => GetPrices(auctionRepresent, includeSelfLearning, compactInventory: false);
+
+    /// <summary>Prices inventory items while preserving one response position per slot.</summary>
+    public Task<List<Sniper.Client.Model.PriceEstimate>> GetInventoryPrices(IEnumerable<SaveAuction> auctionRepresent, bool includeSelfLearning)
+        => GetPrices(auctionRepresent, includeSelfLearning, compactInventory: true);
+
+    private async Task<List<Sniper.Client.Model.PriceEstimate>> GetPrices(IEnumerable<SaveAuction> auctionRepresent, bool includeSelfLearning, bool compactInventory)
     {
         var auctions = auctionRepresent.ToList();
+        var sentAuctions = compactInventory && auctions.Exists(a => a?.Tag == null)
+            ? auctions.Where(a => a?.Tag != null).ToList()
+            : auctions;
+        var omittedSlots = auctions.Count - sentAuctions.Count;
         var options = MessagePackSerializerOptions.Standard.WithCompression(MessagePackCompression.Lz4Block);
-        var body = MessagePackSerializer.Serialize(auctions, options);
+        var body = MessagePackSerializer.Serialize(sentAuctions, options);
         var cacheKey = $"{includeSelfLearning}:{Convert.ToHexString(SHA256.HashData(body))}";
+        if (omittedSlots > 0)
+        {
+            // Cache prices with the original slot layout.
+            cacheKey += ":" + string.Create(auctions.Count, auctions, static (slots, input) =>
+            {
+                for (var i = 0; i < slots.Length; i++)
+                    slots[i] = input[i]?.Tag == null ? '0' : '1';
+            });
+        }
         priceCache.TryGetValue<CacheEntry>(cacheKey, out var cached);
         if (cached != null && DateTimeOffset.UtcNow - cached.CreatedAt <= FreshCacheDuration)
             return cached.Prices;
@@ -55,15 +79,25 @@ public class SniperClient : ISniperClient, IDisposable
             : new CancellationTokenSource(sniperClient.Timeout);
         try
         {
+            if (omittedSlots > 0)
+                omittedInventorySlots.Inc(omittedSlots);
             using var response = await SendPriceRequest(body, includeSelfLearning, timeout.Token).ConfigureAwait(false);
             response.EnsureSuccessStatusCode();
             var content = await response.Content.ReadAsStringAsync(timeout.Token).ConfigureAwait(false);
-            var prices = JsonConvert.DeserializeObject<List<Sniper.Client.Model.PriceEstimate>>(content)
-                ?? auctions.Select(_ => new Sniper.Client.Model.PriceEstimate()).ToList();
-            if (prices.Count != auctions.Count)
+            var prices = JsonConvert.DeserializeObject<List<Sniper.Client.Model.PriceEstimate>>(content);
+            var fallback = prices?.Count != sentAuctions.Count;
+            if (fallback && prices != null)
+                logger.LogError("Sniper returned {PriceCount} prices for {AuctionCount} auctions", prices.Count, sentAuctions.Count);
+            if (fallback || omittedSlots > 0)
             {
-                logger.LogError("Sniper returned {PriceCount} prices for {AuctionCount} auctions", prices.Count, auctions.Count);
-                prices = auctions.Select((_, index) => prices.ElementAtOrDefault(index) ?? new Sniper.Client.Model.PriceEstimate()).ToList();
+                var restored = new List<Sniper.Client.Model.PriceEstimate>(auctions.Count);
+                var index = 0;
+                foreach (var auction in auctions)
+                {
+                    var price = omittedSlots > 0 && auction?.Tag == null ? null : prices?.ElementAtOrDefault(index++);
+                    restored.Add(price ?? (fallback ? new Sniper.Client.Model.PriceEstimate() : null));
+                }
+                prices = restored;
             }
             priceCache.Set(cacheKey, new CacheEntry(DateTimeOffset.UtcNow, prices), new MemoryCacheEntryOptions
             {
