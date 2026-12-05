@@ -463,4 +463,42 @@ public class GoalHudTests
         var d = Build(new GoalList { Goals = { g } }, new() { ["g"] = Progress(g, 1, 2, step) }, true);
         d.StepLines().Select(l => l.OnClick).Should().NotContain(c => c.Contains("goal reset") || c.Contains("goal remove"));
     }
+
+    [Test]
+    public void GoalDisplayLinesHaveNoPartsKey()
+    {
+        var g = new Goal { Id = "g", Title = "G" };
+        var step = new GoalStep { Kind = StepKind.Craft, ItemTag = "X", Quantity = 1 };
+        var d = Build(new GoalList { Goals = { g, new Goal { Id = "h", Title = "H" } } }, new() { ["g"] = Progress(g, 1, 2, step) }, true);
+        var json = JsonConvert.SerializeObject(d);
+        json.Should().NotContain("parts").And.NotContain("Parts");
+        ((JArray)JObject.Parse(json)["lines"]).Should().NotBeEmpty().And.OnlyContain(l => ((JObject)l)["parts"] == null);
+    }
+
+    private static ChatPartDto ControlRow() => ChatPartDto.Row("/cofl goal skip", "Skip the step",
+        new ChatPartDto { Text = "[Skip]", Hover = "Skip", OnClick = "/cofl goal skip" },
+        new ChatPartDto { Text = " ", },
+        new ChatPartDto { Text = "[Snooze 2h]", Hover = "Snooze", OnClick = "/cofl goal snooze 2h" });
+
+    [Test]
+    public void RowSerializesPartsInCamelCase()
+    {
+        var json = JObject.Parse(JsonConvert.SerializeObject(new InfoDisplayDto { Lines = { ControlRow() } }));
+        var line = (JObject)json["lines"][0];
+        line.Properties().Select(p => p.Name).Should().BeEquivalentTo(new[] { "text", "hover", "onClick", "parts" });
+        line["text"].Value<string>().Should().Be("[Skip] [Snooze 2h]");
+        line["onClick"].Value<string>().Should().Be("/cofl goal skip");
+        var parts = (JArray)line["parts"];
+        parts.Should().HaveCount(3);
+        parts[2]["onClick"].Value<string>().Should().Be("/cofl goal snooze 2h");
+        ((JObject)parts[1]).Property("parts").Should().BeNull("parts without own parts must not emit the key");
+    }
+
+    [Test]
+    public void RowTextIsConcatenationOfPartTexts()
+    {
+        var row = ControlRow();
+        row.Text.Should().Be(string.Concat(row.Parts.Select(p => p.Text)));
+        row.Parts.Should().HaveCount(3);
+    }
 }

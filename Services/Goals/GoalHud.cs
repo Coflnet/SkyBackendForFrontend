@@ -26,6 +26,22 @@ public class ChatPartDto
     public string Text { get; set; }
     public string Hover { get; set; }
     public string OnClick { get; set; }
+    /// <summary>Clickable segments of this line. New mods use them instead of the line level text, hover and onClick, old mods ignore them.</summary>
+    [JsonProperty(NullValueHandling = NullValueHandling.Ignore)]
+    public List<ChatPartDto> Parts { get; set; }
+
+    /// <summary>
+    /// Builds a line of separately clickable parts. The line level text is the joined part texts
+    /// and hover/onClick are the fallbacks for mods that don't know about parts.
+    /// </summary>
+    public static ChatPartDto Row(string fallbackOnClick, string fallbackHover, params ChatPartDto[] parts)
+        => new()
+        {
+            Text = string.Concat(parts.Select(p => p.Text)),
+            Hover = fallbackHover,
+            OnClick = fallbackOnClick,
+            Parts = parts.ToList()
+        };
 }
 
 public static class GoalHud
