@@ -27,6 +27,9 @@ namespace Coflnet.Sky.Commands.Shared
         [DataMember(Name = "hideBazaarOrderDisplay")]
         [SettingsDoc("Hide the Bazaar order fill display in HUD slot 2")]
         public bool HideBazaarOrderDisplay;
+        [DataMember(Name = "hideAdvisorDisplay")]
+        [SettingsDoc("Hide the profit advisor display in HUD slot 3 (/cofl optimize still works in chat)")]
+        public bool HideAdvisorDisplay;
         [DataMember(Name = "blockOutbidMsg")]
         [SettingsDoc("Block outbid messages from appearing in chat")]
         public bool BlockOutbidMessages;
