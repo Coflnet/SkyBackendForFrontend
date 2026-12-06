@@ -11,12 +11,20 @@ namespace Coflnet.Sky.Commands.Shared;
 /// Shared contract for pushing messages to a user's connected mod sessions over the events Redis
 /// (<c>EVENTS_REDIS_HOST</c>, the keyed "bazaar" multiplexer in SkyApi and SkyModCommands).
 /// SkyApi publishes, every SkyModCommands session of that user subscribes while it is logged in.
+/// SkyUserState also publishes <see cref="FocusChangedKind"/>; it cannot reference this library, so it mirrors the
+/// channel name and that message by hand (<c>SkyUserState Services/Recommendations/Push/ModUserChannelContract.cs</c>).
+/// Both sides pin the exact message in a test: change them together.
 /// </summary>
 public static class ModUserChannel
 {
     public const string ExecuteKind = "execute";
     public const string DisplayKind = "display";
     public const string ExpectKind = "expect";
+    /// <summary>
+    /// The advisor focus of <see cref="UserMessage.MinecraftUuid"/> changed to <see cref="UserMessage.Revision"/>; the
+    /// session reads the snapshot itself (published by SkyUserState after a player update).
+    /// </summary>
+    public const string FocusChangedKind = "focusChanged";
 
     private static readonly JsonSerializerSettings Settings = new()
     {
@@ -26,7 +34,7 @@ public static class ModUserChannel
 
     public class UserMessage
     {
-        /// <summary>One of <see cref="ExecuteKind"/>, <see cref="DisplayKind"/>, <see cref="ExpectKind"/>.</summary>
+        /// <summary>One of <see cref="ExecuteKind"/>, <see cref="DisplayKind"/>, <see cref="ExpectKind"/>, <see cref="FocusChangedKind"/>.</summary>
         public string Kind { get; set; }
         /// <summary>Chat command to run (execute) or the command the user is expected to type next (expect).</summary>
         public string Command { get; set; }
@@ -36,6 +44,8 @@ public static class ModUserChannel
         public string MinecraftUuid { get; set; }
         /// <summary>Seconds the message stays relevant (expect).</summary>
         public int? Ttl { get; set; }
+        /// <summary>The new focus snapshot revision (<see cref="FocusChangedKind"/>).</summary>
+        public long? Revision { get; set; }
     }
 
     public static string Channel(string userId) => $"mod:user:{userId}";

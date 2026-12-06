@@ -16,6 +16,20 @@ public class ModUserChannelTests
     }
 
     [Test]
+    public void FocusChanged_FromSkyUserState_Deserializes()
+    {
+        // the exact message SkyUserState's hand-written mirror (ModUserChannelContract) publishes; pinned there as well
+        const string published = "{\"kind\":\"focusChanged\",\"minecraftUuid\":\"11111111222233334444555555555555\",\"revision\":5}";
+
+        var message = ModUserChannel.Deserialize(published);
+
+        ModUserChannel.FocusChangedKind.Should().Be("focusChanged");
+        message.Kind.Should().Be(ModUserChannel.FocusChangedKind);
+        message.Revision.Should().Be(5);
+        message.MinecraftUuid.Should().Be("11111111222233334444555555555555");
+    }
+
+    [Test]
     public void SerializesCamelCaseAndRoundTrips()
     {
         var message = new ModUserChannel.UserMessage
