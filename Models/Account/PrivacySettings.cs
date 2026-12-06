@@ -6,7 +6,7 @@ namespace Coflnet.Sky.Commands.Shared
     public class PrivacySettings
     {
         public const string DefaultChatRegex =
-                @"^(You cannot view this auction!|You claimed|\[Bazaar\]|\[NPC\] Kat|Cancelled"
+                @"^(You cannot view this auction!|There was an error with the auction house!|You claimed|\[Bazaar\]|\[NPC\] Kat|Cancelled"
                 + @"|You collected|\[Auction\]|BIN Auction started|You cancelled|You purchased "
                 + @"|Profile ID: |You placed a Trap|\+\d+ .* Attribute \(Level "
                 + @"|You caught |CAPTURE! You caught |\s+Chameleon" // catching shards
