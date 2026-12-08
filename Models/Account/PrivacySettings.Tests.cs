@@ -15,4 +15,16 @@ public class PrivacySettingsTests
     [Test]
     public void DefaultChatRegex_OnlyMatchesTheAuctionErrorAtTheStartOfTheLine()
         => Assert.That(Chat.IsMatch("Steve: There was an error with the auction house!"), Is.False);
+
+    // the mod strips the colour codes and keeps the centering spaces
+    [TestCase("  SLAYER QUEST STARTED!")]
+    [TestCase("   » Slay 4,800 Combat XP worth of Zombies.")]
+    [TestCase("» Slay 33,600 Combat XP worth of Blazes.")]
+    public void DefaultChatRegex_MatchesTheSlayerQuestStart(string line)
+        => Assert.That(Chat.IsMatch(line), Is.True);
+
+    [TestCase("Steve: » Slay 4,800 Combat XP worth of Zombies.")]
+    [TestCase("[MVP+] Steve: SLAYER QUEST STARTED!")]
+    public void DefaultChatRegex_IgnoresSlayerLinesTypedByPlayers(string line)
+        => Assert.That(Chat.IsMatch(line), Is.False);
 }
