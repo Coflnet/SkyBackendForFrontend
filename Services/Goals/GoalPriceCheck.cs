@@ -1,0 +1,145 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Coflnet.Sky.Crafts.Client.Model;
+
+namespace Coflnet.Sky.Commands.Shared.Goals;
+
+/// <summary>
+/// Notices when the prices a craft goal was planned with no longer hold. A goal stores its route (craft this, order
+/// that) and the price of every order once; a market that moved since can turn the route into a loss, as on 2026-12-09
+/// when Null Spheres were quoted at 3.1 while the buy side was wiped and recovered to 200 minutes later. Two checks:
+/// <list type="bullet">
+/// <item>a buy order step whose item now has a top buy order far above its planned price (live bazaar prices, no extra call)</item>
+/// <item>a craft step that a fresh crafts plan finds clearly more expensive than buying the crafted item</item>
+/// </list>
+/// Both produce hud lines that offer to cancel the goal; bazaar orders can only be cancelled by the player.
+/// </summary>
+public static class GoalPriceCheck
+{
+    /// <summary>A buy order counts as recovered when the top buy order reaches this multiple of the planned price.</summary>
+    public const double RecoveredFactor = 1.5;
+    /// <summary>A craft step no longer pays when crafting costs more than this multiple of buying the item.</summary>
+    public const double CraftLossFactor = 1.1;
+    /// <summary>At most this many warning lines, the steps have to stay visible.</summary>
+    public const int MaxWarnings = 3;
+
+    /// <summary>A buy order step whose item got much more expensive than planned.</summary>
+    public sealed record RecoveredPurchase(GoalStep Step, double Planned, double TopBuyOrder, bool Ordered);
+
+    /// <summary>A craft step that now costs clearly more than buying the crafted item.</summary>
+    public sealed record LosingCraft(GoalStep Step, double CraftCost, double BuyCost);
+
+    /// <summary>
+    /// Buy order steps not done yet (still to order or already ordered) whose current top buy order is at least
+    /// <see cref="RecoveredFactor"/> times the planned price. Bazaar flips price their entry live and are skipped.
+    /// </summary>
+    /// <param name="goal">The goal to check</param>
+    /// <param name="progress">Its evaluated progress</param>
+    /// <param name="topBuyOrder">Current best buy order of an item, null or 0 when unknown</param>
+    public static List<RecoveredPurchase> RecoveredPurchases(Goal goal, GoalProgress progress, Func<string, double?> topBuyOrder)
+    {
+        var result = new List<RecoveredPurchase>();
+        if (goal?.Root == null || goal.BazaarFlip != null || progress?.Status == null || topBuyOrder == null)
+            return result;
+        foreach (var step in Walk(goal.Root).Where(s => s.Kind == StepKind.BuyOrder && s.UnitPrice is > 0))
+        {
+            if (!progress.Status.TryGetValue(step.Id, out var status) || status is not (StepStatus.Todo or StepStatus.Ordered))
+                continue;
+            if (topBuyOrder(step.ItemTag) is not { } top || top < step.UnitPrice.Value * RecoveredFactor)
+                continue;
+            result.Add(new RecoveredPurchase(step, step.UnitPrice.Value, top, status == StepStatus.Ordered));
+        }
+        return result;
+    }
+
+    /// <summary>
+    /// The craft step a fresh plan for the goal is requested for: the root, or the craft below a sell root. Null for
+    /// goals the crafts plan does not describe (forge goals, bazaar flips).
+    /// </summary>
+    public static GoalStep PlanRoot(Goal goal)
+    {
+        if (goal?.Root == null || goal.BazaarFlip != null)
+            return null;
+        var root = goal.Root.Kind == StepKind.Sell ? goal.Root.Children.FirstOrDefault() : goal.Root;
+        return root?.Kind == StepKind.Craft ? root : null;
+    }
+
+    /// <summary>
+    /// Craft steps not done yet for which the fresh plan (requested for <see cref="PlanRoot"/>) prices crafting above
+    /// <see cref="CraftLossFactor"/> times buying. Plan nodes are matched by item and quantity, by item alone when that is unique.
+    /// </summary>
+    public static List<LosingCraft> LosingCrafts(Goal goal, GoalProgress progress, CraftAcquisitionPlan freshPlan)
+    {
+        var result = new List<LosingCraft>();
+        var root = PlanRoot(goal);
+        if (root == null || freshPlan == null || progress?.Status == null)
+            return result;
+        var nodes = Walk(freshPlan).ToList();
+        foreach (var step in Walk(root).Where(s => s.Kind == StepKind.Craft))
+        {
+            if (progress.Status.TryGetValue(step.Id, out var status) && status == StepStatus.Done)
+                continue;
+            var node = Match(nodes, step);
+            if (node is not { CraftEnough: true, DirectBuyEnough: true } || node.DirectBuyCost <= 0)
+                continue;
+            if (node.CraftCost > node.DirectBuyCost * CraftLossFactor)
+                result.Add(new LosingCraft(step, node.CraftCost, node.DirectBuyCost));
+        }
+        return result;
+    }
+
+    /// <summary>The hud lines of the findings, losing crafts first, at most <see cref="MaxWarnings"/>.</summary>
+    public static List<ChatPartDto> Lines(Goal goal, IEnumerable<LosingCraft> crafts, IEnumerable<RecoveredPurchase> purchases,
+        Func<string, string> nameLookup)
+    {
+        string Name(string tag) => nameLookup?.Invoke(tag) ?? tag;
+        var cancel = $"/cofl goal cancel {goal.Id}";
+        const string cancelHover = "\n§eClick to cancel this goal §7(you confirm it in chat first), then add it again for a fresh plan.";
+        var lines = new List<ChatPartDto>();
+        foreach (var craft in crafts ?? [])
+            lines.Add(new ChatPartDto
+            {
+                Text = $"§c⚠ Crafting {Name(craft.Step.ItemTag)} no longer pays §7(buy {GoalHud.ShortPrice(craft.BuyCost)}, craft {GoalHud.ShortPrice(craft.CraftCost)})",
+                Hover = $"§7Prices changed since this goal was planned: buying {craft.Step.Quantity}x {Name(craft.Step.ItemTag)} now costs "
+                    + $"{GoalHud.ShortPrice(craft.BuyCost)}, crafting it {GoalHud.ShortPrice(craft.CraftCost)}." + cancelHover,
+                OnClick = cancel
+            });
+        foreach (var purchase in purchases ?? [])
+        {
+            var name = Name(purchase.Step.ItemTag);
+            var action = purchase.Ordered ? "cancel your buy order?" : "don't order yet";
+            lines.Add(new ChatPartDto
+            {
+                Text = $"§c⚠ {name} recovered §7(planned {GoalHud.ShortPrice(purchase.Planned)}, now {GoalHud.ShortPrice(purchase.TopBuyOrder)}), {action}",
+                Hover = $"§7This goal was planned with {name} at {GoalHud.ShortPrice(purchase.Planned)} per unit, the best buy order is now "
+                    + $"{GoalHud.ShortPrice(purchase.TopBuyOrder)}. The route may no longer pay."
+                    + (purchase.Ordered ? "\n§7Open buy orders are cancelled in /bz → Manage Orders." : "") + cancelHover,
+                OnClick = cancel
+            });
+        }
+        return lines.Take(MaxWarnings).ToList();
+    }
+
+    private static CraftAcquisitionPlan Match(List<CraftAcquisitionPlan> nodes, GoalStep step)
+    {
+        var sameItem = nodes.Where(n => n.ItemId == step.ItemTag).ToList();
+        return sameItem.FirstOrDefault(n => n.Quantity == step.Quantity) ?? (sameItem.Count == 1 ? sameItem[0] : null);
+    }
+
+    private static IEnumerable<GoalStep> Walk(GoalStep step)
+    {
+        yield return step;
+        foreach (var child in step.Children ?? [])
+            foreach (var nested in Walk(child))
+                yield return nested;
+    }
+
+    private static IEnumerable<CraftAcquisitionPlan> Walk(CraftAcquisitionPlan plan)
+    {
+        yield return plan;
+        foreach (var child in plan.Ingredients ?? [])
+            foreach (var nested in Walk(child))
+                yield return nested;
+    }
+}
