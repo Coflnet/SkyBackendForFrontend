@@ -13,7 +13,7 @@ namespace Coflnet.Sky.Commands.Shared.Goals;
 /// <item>a buy order step whose item now has a top buy order far above its planned price (live bazaar prices, no extra call)</item>
 /// <item>a craft step that a fresh crafts plan finds clearly more expensive than buying the crafted item</item>
 /// </list>
-/// Both produce hud lines that offer to cancel the goal; bazaar orders can only be cancelled by the player.
+/// Both produce hud lines that offer to plan the goal again with current prices; bazaar orders can only be cancelled by the player.
 /// </summary>
 public static class GoalPriceCheck
 {
@@ -113,28 +113,28 @@ public static class GoalPriceCheck
         Func<string, string> nameLookup)
     {
         string Name(string tag) => nameLookup?.Invoke(tag) ?? tag;
-        var cancel = $"/cofl goal cancel {goal.Id}";
-        const string cancelHover = "\n§eClick to cancel this goal §7(you confirm it in chat first), then add it again for a fresh plan.";
+        var replan = $"/cofl goal replan {goal.Id}";
+        const string replanHover = "\n§eClick to plan this goal again with current prices §7(you confirm it in chat first).";
         var lines = new List<ChatPartDto>();
         foreach (var craft in crafts ?? [])
             lines.Add(new ChatPartDto
             {
                 Text = $"§c⚠ Crafting {Name(craft.Step.ItemTag)} no longer pays §7(buy {GoalHud.ShortPrice(craft.BuyCost)}, craft {GoalHud.ShortPrice(craft.CraftCost)})",
                 Hover = $"§7Prices changed since this goal was planned: buying {craft.Step.Quantity}x {Name(craft.Step.ItemTag)} now costs "
-                    + $"{GoalHud.ShortPrice(craft.BuyCost)}, crafting it {GoalHud.ShortPrice(craft.CraftCost)}." + cancelHover,
-                OnClick = cancel
+                    + $"{GoalHud.ShortPrice(craft.BuyCost)}, crafting it {GoalHud.ShortPrice(craft.CraftCost)}." + replanHover,
+                OnClick = replan
             });
         foreach (var purchase in purchases ?? [])
         {
             var name = Name(purchase.Step.ItemTag);
-            var action = purchase.Ordered ? "cancel your buy order?" : "don't order yet";
+            var action = purchase.Ordered ? "cancel your order and replan?" : "replan before ordering?";
             lines.Add(new ChatPartDto
             {
                 Text = $"§c⚠ {name} recovered §7(planned {GoalHud.ShortPrice(purchase.Planned)}, now {GoalHud.ShortPrice(purchase.TopBuyOrder)}), {action}",
                 Hover = $"§7This goal was planned with {name} at {GoalHud.ShortPrice(purchase.Planned)} per unit, the best buy order is now "
                     + $"{GoalHud.ShortPrice(purchase.TopBuyOrder)}. The route may no longer pay."
-                    + (purchase.Ordered ? "\n§7Open buy orders are cancelled in /bz → Manage Orders." : "") + cancelHover,
-                OnClick = cancel
+                    + (purchase.Ordered ? "\n§7Open buy orders are cancelled in /bz → Manage Orders." : "") + replanHover,
+                OnClick = replan
             });
         }
         return lines.Take(MaxWarnings).ToList();

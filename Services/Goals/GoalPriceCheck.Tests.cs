@@ -54,8 +54,8 @@ public class GoalPriceCheckTests
         var recovered = GoalPriceCheck.RecoveredPurchases(goal, Evaluate(goal), Top);
         var line = GoalPriceCheck.Lines(goal, [], recovered, t => t == "NULL_SPHERE" ? "Null Sphere" : t).Single();
 
-        line.Text.Should().Be("§c⚠ Null Sphere recovered §7(planned 3.12, now 200), cancel your buy order?");
-        line.OnClick.Should().Be("/cofl goal cancel g1");
+        line.Text.Should().Be("§c⚠ Null Sphere recovered §7(planned 3.12, now 200), cancel your order and replan?");
+        line.OnClick.Should().Be("/cofl goal replan g1");
         line.Hover.Should().Contain("Manage Orders");
     }
 
