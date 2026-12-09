@@ -32,21 +32,31 @@ public static class GoalPriceCheck
 
     /// <summary>
     /// Buy order steps not done yet (still to order or already ordered) whose current top buy order is at least
-    /// <see cref="RecoveredFactor"/> times the planned price. Bazaar flips price their entry live and are skipped.
+    /// <see cref="RecoveredFactor"/> times the planned price, every item once. With a fresh plan, a purchase below a craft
+    /// the plan still finds worth crafting is not flagged: its price rose, but the route still pays and the price screen
+    /// guide bids at the live top order anyway. Bazaar flips price their entry live and are skipped.
     /// </summary>
     /// <param name="goal">The goal to check</param>
     /// <param name="progress">Its evaluated progress</param>
     /// <param name="topBuyOrder">Current best buy order of an item, null or 0 when unknown</param>
-    public static List<RecoveredPurchase> RecoveredPurchases(Goal goal, GoalProgress progress, Func<string, double?> topBuyOrder)
+    /// <param name="freshPlan">Fresh crafts plan of <see cref="PlanRoot"/>, null when there is none</param>
+    public static List<RecoveredPurchase> RecoveredPurchases(Goal goal, GoalProgress progress, Func<string, double?> topBuyOrder,
+        CraftAcquisitionPlan freshPlan = null)
     {
         var result = new List<RecoveredPurchase>();
         if (goal?.Root == null || goal.BazaarFlip != null || progress?.Status == null || topBuyOrder == null)
             return result;
-        foreach (var step in Walk(goal.Root).Where(s => s.Kind == StepKind.BuyOrder && s.UnitPrice is > 0))
+        var root = PlanRoot(goal);
+        var nodes = freshPlan == null ? null : Walk(freshPlan).ToList();
+        foreach (var (step, craft) in WithParentCraft(goal.Root, null).Where(s => s.step.Kind == StepKind.BuyOrder && s.step.UnitPrice is > 0))
         {
             if (!progress.Status.TryGetValue(step.Id, out var status) || status is not (StepStatus.Todo or StepStatus.Ordered))
                 continue;
             if (topBuyOrder(step.ItemTag) is not { } top || top < step.UnitPrice.Value * RecoveredFactor)
+                continue;
+            if (nodes != null && craft != null && craft != root && Match(nodes, craft) is { } node && !IsLosing(node, out _))
+                continue;
+            if (result.Any(r => r.Step.ItemTag == step.ItemTag))
                 continue;
             result.Add(new RecoveredPurchase(step, step.UnitPrice.Value, top, status == StepStatus.Ordered));
         }
@@ -66,8 +76,11 @@ public static class GoalPriceCheck
     }
 
     /// <summary>
-    /// Craft steps not done yet for which the fresh plan (requested for <see cref="PlanRoot"/>) prices crafting above
-    /// <see cref="CraftLossFactor"/> times buying. Plan nodes are matched by item and quantity, by item alone when that is unique.
+    /// Craft steps below <see cref="PlanRoot"/> for which the fresh plan (requested for it) prices crafting above
+    /// <see cref="CraftLossFactor"/> times buying. The root itself is not judged: the player asked for it to be crafted.
+    /// Crafts already done or ready, and crafts with an ingredient purchase already done, are kept: the cheap part is
+    /// bought, the remaining cost is less than the plan's craft cost. Plan nodes are matched by item and quantity, by item
+    /// alone when that is unique; every item is reported once.
     /// </summary>
     public static List<LosingCraft> LosingCrafts(Goal goal, GoalProgress progress, CraftAcquisitionPlan freshPlan)
     {
@@ -76,17 +89,23 @@ public static class GoalPriceCheck
         if (root == null || freshPlan == null || progress?.Status == null)
             return result;
         var nodes = Walk(freshPlan).ToList();
-        foreach (var step in Walk(root).Where(s => s.Kind == StepKind.Craft))
+        foreach (var step in Walk(root).Skip(1).Where(s => s.Kind == StepKind.Craft))
         {
-            if (progress.Status.TryGetValue(step.Id, out var status) && status == StepStatus.Done)
+            if (progress.Status.TryGetValue(step.Id, out var status) && status is StepStatus.Done or StepStatus.Ready)
                 continue;
-            var node = Match(nodes, step);
-            if (node is not { CraftEnough: true, DirectBuyEnough: true } || node.DirectBuyCost <= 0)
+            if (Walk(step).Skip(1).Any(p => p.Kind != StepKind.Craft && progress.Status.GetValueOrDefault(p.Id) == StepStatus.Done))
                 continue;
-            if (node.CraftCost > node.DirectBuyCost * CraftLossFactor)
-                result.Add(new LosingCraft(step, node.CraftCost, node.DirectBuyCost));
+            if (result.Any(r => r.Step.ItemTag == step.ItemTag) || !IsLosing(Match(nodes, step), out var node))
+                continue;
+            result.Add(new LosingCraft(step, node.CraftCost, node.DirectBuyCost));
         }
         return result;
+    }
+
+    private static bool IsLosing(CraftAcquisitionPlan node, out CraftAcquisitionPlan losing)
+    {
+        losing = node;
+        return node is { CraftEnough: true, DirectBuyEnough: true } && node.DirectBuyCost > 0 && node.CraftCost > node.DirectBuyCost * CraftLossFactor;
     }
 
     /// <summary>The hud lines of the findings, losing crafts first, at most <see cref="MaxWarnings"/>.</summary>
@@ -125,6 +144,16 @@ public static class GoalPriceCheck
     {
         var sameItem = nodes.Where(n => n.ItemId == step.ItemTag).ToList();
         return sameItem.FirstOrDefault(n => n.Quantity == step.Quantity) ?? (sameItem.Count == 1 ? sameItem[0] : null);
+    }
+
+    /// <summary>Every step with the closest craft above it.</summary>
+    private static IEnumerable<(GoalStep step, GoalStep craft)> WithParentCraft(GoalStep step, GoalStep craft)
+    {
+        yield return (step, craft);
+        var below = step.Kind == StepKind.Craft ? step : craft;
+        foreach (var child in step.Children ?? [])
+            foreach (var nested in WithParentCraft(child, below))
+                yield return nested;
     }
 
     private static IEnumerable<GoalStep> Walk(GoalStep step)

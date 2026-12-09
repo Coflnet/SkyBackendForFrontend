@@ -137,4 +137,52 @@ public class GoalPriceCheckTests
 
         GoalPriceCheck.Lines(goal, crafts, purchases, t => t).Should().HaveCount(GoalPriceCheck.MaxWarnings);
     }
+
+    /// <summary>The goal asked for the root to be crafted, buying it being cheaper is no reason to warn.</summary>
+    [Test]
+    public void TheRootCraftIsNotJudged()
+    {
+        var (goal, _, _, _) = SoulflowGoal();
+        var fresh = Node("SOULFLOW_ENGINE", 1, "craft", 10_000_000, 5_000_000, Node("NULL_OVOID", 64, "craft", 8_000_000, 8_100_000));
+
+        GoalPriceCheck.LosingCrafts(goal, Evaluate(goal), fresh).Should().BeEmpty();
+    }
+
+    /// <summary>The spheres filled at 3.1 and are in the inventory: the cheap part is bought, crafting the ovoid is fine.</summary>
+    [Test]
+    public void BoughtIngredientsKeepTheCraft()
+    {
+        var (goal, _, _, _) = SoulflowGoal();
+        var fresh = Node("SOULFLOW_ENGINE", 1, "craft", 18_900_000, 60_000_000, Node("NULL_OVOID", 64, "buy", 8_800_000, 7_680_000));
+
+        GoalPriceCheck.LosingCrafts(goal, Evaluate(goal, new() { ["NULL_SPHERE"] = 8192 }), fresh).Should().BeEmpty();
+    }
+
+    /// <summary>Null Ovoid is crafted at two places of the tree, it is reported once.</summary>
+    [Test]
+    public void AnItemIsReportedOnce()
+    {
+        var (goal, _, _, _) = SoulflowGoal();
+        var spheres = new GoalStep { Kind = StepKind.BuyOrder, ItemTag = "NULL_SPHERE", Quantity = 3072, UnitPrice = 3.12 };
+        goal.Root.Children.Add(new GoalStep { Kind = StepKind.Craft, ItemTag = "NULL_OVOID", Quantity = 24, Children = { spheres } });
+        var fresh = Node("SOULFLOW_ENGINE", 1, "craft", 18_900_000, 60_000_000,
+            Node("NULL_OVOID", 64, "buy", 8_800_000, 7_680_000), Node("NULL_OVOID", 24, "buy", 3_300_000, 2_880_000));
+
+        GoalPriceCheck.LosingCrafts(goal, Evaluate(goal), fresh).Should().ContainSingle();
+        GoalPriceCheck.RecoveredPurchases(goal, Evaluate(goal), Top).Should().ContainSingle();
+    }
+
+    /// <summary>
+    /// Today's market: spheres are far above the planned 3.12, but the fresh plan still finds crafting Null Ovoid worth it
+    /// (8.0m against 8.1m), so the recovered price is no reason to cancel. Without a fresh plan the purchase is flagged.
+    /// </summary>
+    [Test]
+    public void APurchaseBelowACraftThatStillPaysIsNotFlagged()
+    {
+        var (goal, _, _, _) = SoulflowGoal();
+        var fresh = Node("SOULFLOW_ENGINE", 1, "craft", 18_900_000, 60_000_000, Node("NULL_OVOID", 64, "craft", 8_000_000, 8_100_000));
+
+        GoalPriceCheck.RecoveredPurchases(goal, Evaluate(goal), Top, fresh).Should().BeEmpty();
+        GoalPriceCheck.RecoveredPurchases(goal, Evaluate(goal), Top).Should().ContainSingle();
+    }
 }
