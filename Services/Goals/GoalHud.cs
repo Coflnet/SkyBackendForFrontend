@@ -48,7 +48,8 @@ public static class GoalHud
 {
     public static InfoDisplayDto BuildDisplay(GoalList list, IReadOnlyDictionary<string, GoalProgress> progressByGoalId,
         bool hasCookie, Func<string, string> nameLookup, Func<string, string> searchNameLookup,
-        IReadOnlyDictionary<string, AuctionOffer> offerByTag, Func<string, bool> isBazaarItem = null, DateTime? now = null)
+        IReadOnlyDictionary<string, AuctionOffer> offerByTag, Func<string, bool> isBazaarItem = null, DateTime? now = null,
+        IReadOnlyList<ChatPartDto> warnings = null)
     {
         var at = now ?? DateTime.UtcNow;
         var goals = list?.Goals ?? new();
@@ -69,6 +70,8 @@ public static class GoalHud
             var auctionFirst = steps.Any(s => s.Kind == StepKind.Auction);
             foreach (var step in steps)
                 dto.Lines.Add(StepLine(step, hasCookie, nameLookup, searchNameLookup, offerByTag, auctionFirst, isBazaarItem));
+            // below the steps: the first step line stays the one the mod expects to be clicked
+            dto.Lines.AddRange(warnings ?? []);
         }
         if (focusProgress is { Complete: true })
         {
