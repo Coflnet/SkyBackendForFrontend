@@ -25,6 +25,9 @@ public class ActiveAuctionQueryService
     private static readonly Histogram Duration = Metrics.CreateHistogram("sky_api_active_query_duration_seconds",
         "Duration of active auction explorer queries");
 
+    /// <summary>Flip filters of this library that only need the auction and work on the explorer too</summary>
+    private static readonly string[] ItemFlipFilters = { "BreakingPower" };
+
     /// <summary>Parameters of the endpoint that are no filters</summary>
     public static readonly string[] ReservedKeys = { "page", "pageSize", "orderBy", "tags", "armorSet", "categories", "q", "perTagLimit", "itemNameContains" };
 
@@ -180,7 +183,7 @@ public class ActiveAuctionQueryService
                 return node.Value.Matcher;
             }
         }
-        var matcher = filterEngine.GetMatcher(filters); // throws UnknownFilterException
+        var matcher = CreateMatcher(filters);
         lock (matcherLock)
         {
             if (matchers.ContainsKey(key))
@@ -194,6 +197,33 @@ public class ActiveAuctionQueryService
             }
         }
         return matcher;
+    }
+
+    /// <summary>
+    /// Combines the filter engine with the filters of this library that only look at the item (eg BreakingPower).
+    /// Throws <see cref="UnknownFilterException"/> for filters neither knows.
+    /// </summary>
+    private Func<SaveAuction, bool> CreateMatcher(Dictionary<string, string> filters)
+    {
+        var engineFilters = new Dictionary<string, string>(filters);
+        var itemMatchers = new List<Func<FlipInstance, bool>>();
+        foreach (var name in ItemFlipFilters)
+        {
+            var match = engineFilters.FirstOrDefault(f => f.Key.Equals(name, StringComparison.OrdinalIgnoreCase));
+            if (match.Key == null)
+                continue;
+            engineFilters.Remove(match.Key);
+            var context = new FilterContext(filters, null);
+            itemMatchers.Add(FlipFilter.AdditionalFilters[name].GetExpression(context, match.Value).Compile());
+        }
+        var engineMatcher = engineFilters.Count == 0 ? null : filterEngine.GetMatcher(engineFilters);
+        if (itemMatchers.Count == 0)
+            return engineMatcher;
+        return auction =>
+        {
+            var flip = new FlipInstance { Auction = auction };
+            return itemMatchers.All(m => m(flip)) && (engineMatcher == null || engineMatcher(auction));
+        };
     }
 
     internal int CachedMatchers { get { lock (matcherLock) return matchers.Count; } }
