@@ -23,14 +23,18 @@ namespace Coflnet.Sky.Commands.Shared
             api = new MessageApi(config["EVENTS_BASE_URL"]);
         }
 
-        public ChannelMessageQueue SubEvents(string userId, Action<MessageContainer> onEvent)
+        public ChannelMessageQueue SubEvents(string userId, Action<MessageContainer> onEvent) => SubEvents(userId, onEvent, null);
+
+        public ChannelMessageQueue SubEvents(string userId, Action<MessageContainer> onEvent, Func<Task<bool>> mayReceive)
         {
             var sub = con.GetSubscriber().Subscribe(RedisChannel.Literal("uev" + userId));
-            sub.OnMessage((msg) =>
+            sub.OnMessage(async msg =>
             {
+                if (mayReceive != null && !await mayReceive())
+                    return;
                 var deserialized = JsonConvert.DeserializeObject<MessageContainer>(msg.Message);
                 onEvent.Invoke(deserialized);
-                Task.Run(async () => await api.MessageConfirmAuctionIdPostAsync(deserialized.Reference).ConfigureAwait(false));
+                await api.MessageConfirmAuctionIdPostAsync(deserialized.Reference).ConfigureAwait(false);
             });
             return sub;
         }
