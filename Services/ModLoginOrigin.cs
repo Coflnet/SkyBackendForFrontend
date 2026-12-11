@@ -1,6 +1,8 @@
 using System;
 using System.Linq;
 using System.Net;
+using System.Net.Sockets;
+using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Configuration;
 using StackExchange.Redis;
@@ -22,7 +24,32 @@ public static class ModLoginOrigin
         if (proxies?.Any(entry => IPAddress.TryParse(entry, out var address) ? address.Equals(peer)
             : IPNetwork.TryParse(entry, out var network) && network.PrefixLength > 0 && network.Contains(peer)) != true)
             return null;
-        var value = header(config["MOD_LOGIN_IP_HEADER"] ?? "CF-Connecting-IP");
+        return NormalizeForwardedIp(header(config["MOD_LOGIN_IP_HEADER"] ?? "CF-Connecting-IP"));
+    }
+
+    public static async Task<string> ResolveAsync(IConfiguration config, IPAddress peer, Func<string, string> header)
+    {
+        var configuredIp = Resolve(config, peer, header);
+        var gatewayDns = config["MOD_LOGIN_CLOUDFLARE_GATEWAY_DNS"];
+        if (configuredIp != null || peer == null || string.IsNullOrWhiteSpace(gatewayDns))
+            return configuredIp;
+        var clientIp = NormalizeForwardedIp(header("CF-Connecting-IP"));
+        if (clientIp == null)
+            return null;
+        // The configured headless Service selects only the cloudflared-only gateway pods.
+        // Its A/AAAA records track pod rotation. The Service's virtual IP is not a peer.
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(2));
+        try
+        {
+            var peers = await Dns.GetHostAddressesAsync(gatewayDns, timeout.Token);
+            return peers.Any(ip => ip.MapToIPv6().Equals(peer.MapToIPv6())) ? clientIp : null;
+        }
+        catch (SocketException) { return null; }
+        catch (OperationCanceledException) { return null; }
+    }
+
+    private static string NormalizeForwardedIp(string value)
+    {
         if (value == null || value.Contains('%') || !IPAddress.TryParse(value, out var ip))
             return null;
         return (ip.IsIPv4MappedToIPv6 ? ip.MapToIPv4() : ip).ToString();
