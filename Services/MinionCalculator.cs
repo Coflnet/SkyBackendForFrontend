@@ -40,7 +40,7 @@ public enum MinionObjective
 public record MinionItemPrice(double InstaBuy, double InstaSell, double NpcSell = 0);
 
 /// <summary>One compactor step: <see cref="Amount"/> of the raw item collapse into one <see cref="Tag"/>.</summary>
-public record MinionCompaction(string Tag, int Amount);
+public record MinionCompaction(string Tag, int Amount, MinionCompaction Previous = null);
 
 /// <summary>The player-supplied situation a minion is being ranked for.</summary>
 public record MinionQuery
@@ -192,7 +192,7 @@ public class MinionCalculator
                     break;
                 ratio *= next.Value[current];
                 current = next.Key;
-                steps[raw] = new MinionCompaction(current, (int)Math.Round(ratio));
+                steps[raw] = new MinionCompaction(current, (int)Math.Round(ratio), steps.GetValueOrDefault(raw));
             }
         }
         return steps;
@@ -241,12 +241,10 @@ public class MinionCalculator
     /// <summary>Works out one minion at one tier, choosing compacted or raw by what pays more.</summary>
     public MinionOutlook Evaluate(MinionService.Minion minion, int tier, MinionQuery query)
     {
-        if (tier < 1 || tier > minion.TierDelay.Count || tier > minion.Storage.Count)
-            return null;
-        var raw = Evaluate(minion, tier, query, compact: false);
+        var raw = EvaluateSetup(minion, tier, query, null);
         if (!query.AllowCompaction)
             return raw;
-        var compacted = Evaluate(minion, tier, query, compact: true);
+        var compacted = EvaluateSetup(minion, tier, query, compaction);
         if (compacted == null)
             return raw;
         if (raw == null)
@@ -257,13 +255,39 @@ public class MinionCalculator
         return better ? compacted : raw;
     }
 
-    private MinionOutlook Evaluate(MinionService.Minion minion, int tier, MinionQuery query, bool compact)
+    /// <summary>Value the compactor actually installed, including any raw or intermediate items left at collection.</summary>
+    public MinionOutlook EvaluateSetup(MinionService.Minion minion, int tier, MinionQuery query,
+        IReadOnlyDictionary<string, MinionCompaction> installed)
     {
+        if (tier < 1 || tier > minion.TierDelay.Count || tier > minion.Storage.Count)
+            return null;
         var interval = minion.TierDelay[tier - 1] / (1 + query.SpeedBoost);
         if (interval <= 0)
             return null;
         var harvestSeconds = interval * ActionsPerHarvest;
         var capacity = minion.Storage[tier - 1];
+
+        double reserved = 0;
+        MinionCompaction Step(string tag)
+        {
+            var step = installed?.GetValueOrDefault(tag);
+            // The minion must hold a full first batch alongside any accumulated intermediate stacks.
+            while (step != null)
+            {
+                var required = step.Previous is { } first
+                    ? Math.Ceiling(first.Amount / 64d) * 64 + step.Amount / first.Amount - 1
+                    : step.Amount;
+                // Large batches require at least one more slot for the output of earlier batches.
+                var reserve = required < 64 ? 0 : Math.Ceiling(required / 64d) * 64;
+                if (capacity >= required && capacity > reserve)
+                {
+                    reserved = Math.Max(reserved, reserve);
+                    return step;
+                }
+                step = step.Previous;
+            }
+            return null;
+        }
 
         // Storage counts the items as they are stored, so a compactor stretches it by the compaction
         // ratio. That is the whole reason a compacted minion can be left alone for days.
@@ -273,14 +297,14 @@ public class MinionCalculator
             if (product.Tag == null)
                 continue;
             var perHarvest = product.PerTime * query.OutputMultiplier;
-            storedPerHarvest += compact && compaction.TryGetValue(product.Tag, out var step)
+            storedPerHarvest += Step(product.Tag) is { } step
                 ? perHarvest / step.Amount
                 : perHarvest;
         }
         if (storedPerHarvest <= 0)
             return null;
 
-        var secondsToFill = capacity / storedPerHarvest * harvestSeconds;
+        var secondsToFill = (capacity - reserved) / storedPerHarvest * harvestSeconds;
         var collectedSeconds = Math.Min(query.OfflineSeconds, secondsToFill);
         // A hopper keeps a full minion working by shipping the overflow off at a fraction of npc value.
         var overflowSeconds = query.HopperNpcShare.HasValue
@@ -296,14 +320,14 @@ public class MinionCalculator
             var perSecond = product.PerTime * query.OutputMultiplier / harvestSeconds;
             var collected = perSecond * collectedSeconds;
 
-            var soldTag = product.Tag;
-            var soldCount = collected;
-            if (compact && compaction.TryGetValue(product.Tag, out var step))
+            var remaining = collected;
+            for (var step = Step(product.Tag); step != null; step = step.Previous)
             {
-                soldTag = step.Tag;
-                soldCount = collected / step.Amount;
+                var count = Math.Floor(remaining / step.Amount);
+                coinsPerCycle += count * UnitProceeds(step.Tag, product.NpcPrice * step.Amount, query.Sell);
+                remaining -= count * step.Amount;
             }
-            coinsPerCycle += soldCount * UnitProceeds(soldTag, product, query.Sell);
+            coinsPerCycle += remaining * UnitProceeds(product.Tag, product.NpcPrice, query.Sell);
 
             // Experience is granted per raw item pulled out of storage and a compactor does not change
             // it: 160 cobblestone at 0.1 each and one enchanted cobblestone at 16 are the same 16.
@@ -327,7 +351,7 @@ public class MinionCalculator
             coinsPerDay,
             experiencePerDay,
             setupCost + query.UpgradeCost,
-            compact,
+            installed != null,
             secondsToFill < query.OfflineSeconds,
             secondsToFill,
             missing,
@@ -335,17 +359,19 @@ public class MinionCalculator
             minion.Products.Where(p => p.Tag != null).Select(p => p.Tag).ToList());
     }
 
-    private double UnitProceeds(string tag, MinionService.Product product, MinionSellMode mode)
+    private double UnitProceeds(string tag, double npcPrice, MinionSellMode mode)
     {
-        if (mode == MinionSellMode.Npc)
-            return product.NpcPrice;
         if (!prices.TryGetValue(tag, out var price))
-            return product.NpcPrice;
+            return npcPrice;
+        if (price.NpcSell > 0)
+            npcPrice = price.NpcSell;
+        if (mode == MinionSellMode.Npc)
+            return npcPrice;
         var bazaar = mode == MinionSellMode.SellOffer ? price.InstaBuy : price.InstaSell;
         // An empty side of the order book is not a price of zero. Plenty of minion output has sell
         // offers standing but no bids at all, so there is nothing to dump into -- selling to a merchant
         // is what a player actually does then, and it is the honest floor for the figure.
-        return bazaar > 0 ? bazaar : product.NpcPrice;
+        return bazaar > 0 ? bazaar : npcPrice;
     }
 
     /// <summary>

@@ -94,6 +94,15 @@ public class MinionDataTests
         minion.Upgrade[11].Should().ContainSingle(cost => cost.Tag == ingredient);
     }
 
+    [TestCase("Hard Stone", 10, "CONCENTRATED_STONE", 4)]
+    [TestCase("Cow", 11, "ENCHANTED_LEATHER", 512)]
+    [TestCase("Rabbit", 11, "ENCHANTED_COOKED_RABBIT", 8)]
+    [TestCase("Wheat", 12, "ENCHANTED_WHEAT", 1024)]
+    [TestCase("Sunflower", 5, "ENCHANTED_SUNFLOWER", 8)]
+    public void UpgradeUsesCurrentIngredients(string name, int tier, string tag, int quantity)
+        => Service().MinionData[name + " Minion"].Upgrade[tier - 1]
+            .Should().ContainSingle(cost => cost.Tag == tag && cost.Quanity == quantity);
+
     [Test]
     public void EveryProductResolvesToAnItemTag()
     {
