@@ -87,10 +87,13 @@ namespace Coflnet.Sky.Commands.Shared
         {
             IsDisposed = true;
             Interlocked.Exchange(ref subTask, null)?.Unsubscribe();
-            Value = default;
-            AfterChange = null;
-            OnChange = null;
-            ShouldPreventUpdate = null;
+            lock (recovery)
+            {
+                Value = default;
+                AfterChange = null;
+                OnChange = null;
+                ShouldPreventUpdate = null;
+            }
         }
 
         /// <summary>
