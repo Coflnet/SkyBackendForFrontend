@@ -3,6 +3,7 @@ using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using Coflnet.Sky.Core;
@@ -270,6 +271,109 @@ public class FilterStateService : BackgroundService
         {
             categoryLoads.TryRemove(new KeyValuePair<ItemCategory, Lazy<Task>>(category, self));
         }
+    }
+
+    private static readonly ItemCategory[] BreakingPowerCategories = { ItemCategory.PICKAXE, ItemCategory.DRILL, ItemCategory.GAUNTLET };
+    private static readonly TimeSpan BreakingPowerRefreshInterval = TimeSpan.FromHours(1);
+    private const int BreakingPowerParallelism = 8;
+    private static readonly Regex BreakingPowerPattern = new(@"Breaking Power (\d{1,3})", RegexOptions.Compiled);
+    private static readonly Regex ColorCode = new("§.", RegexOptions.Compiled);
+    private volatile IReadOnlyDictionary<string, int> breakingPower;
+    private DateTime breakingPowerLoadedAt;
+    private Lazy<Task> breakingPowerLoad;
+
+    /// <summary>
+    /// Makes sure the breaking power of mining tools is loaded, the first call waits for the load
+    /// </summary>
+    public Task EnsureBreakingPowerLoaded()
+    {
+        return breakingPower == null ? LoadBreakingPower() : Task.CompletedTask;
+    }
+
+    /// <summary>
+    /// Breaking power of an item tag, 0 if it has none.
+    /// Values never expire, once they are older than the refresh interval a background reload replaces them.
+    /// </summary>
+    public int GetBreakingPower(string tag)
+    {
+        var current = breakingPower;
+        if (current == null)
+            return 0;
+        if (DateTime.UtcNow - breakingPowerLoadedAt > BreakingPowerRefreshInterval)
+            RefreshBreakingPowerInBackground();
+        return tag != null && current.TryGetValue(tag, out var power) ? power : 0;
+    }
+
+    /// <summary>Starts one refresh, lookups while it runs return without allocating</summary>
+    private void RefreshBreakingPowerInBackground()
+    {
+        if (Volatile.Read(ref breakingPowerLoad) != null)
+            return;
+        var created = new Lazy<Task>(LoadBreakingPowerOnce);
+        if (Interlocked.CompareExchange(ref breakingPowerLoad, created, null) != null)
+            return;
+        created.Value.ContinueWith(t => logger.LogError(t.Exception, "Could not refresh breaking power"),
+            TaskContinuationOptions.OnlyOnFaulted);
+    }
+
+    /// <summary>Loads or refreshes the breaking power, concurrent callers share one load</summary>
+    private Task LoadBreakingPower()
+    {
+        var created = new Lazy<Task>(LoadBreakingPowerOnce);
+        return (Interlocked.CompareExchange(ref breakingPowerLoad, created, null) ?? created).Value;
+    }
+
+    private async Task LoadBreakingPowerOnce()
+    {
+        var previous = breakingPower ?? new Dictionary<string, int>();
+        try
+        {
+            var result = new ConcurrentDictionary<string, int>();
+            foreach (var category in BreakingPowerCategories)
+            {
+                var tags = await itemsApi.ItemsCategoryCategoryItemsGetAsync(category)
+                    ?? throw new CoflnetException("could_not_load", $"Could not load items for category {category}");
+                await Parallel.ForEachAsync(tags, new ParallelOptions { MaxDegreeOfParallelism = BreakingPowerParallelism }, async (tag, ct) =>
+                {
+                    var power = await LoadBreakingPower(tag, previous);
+                    if (power > 0)
+                        result[tag] = power;
+                });
+            }
+            breakingPower = new Dictionary<string, int>(result);
+        }
+        finally
+        {
+            // a failed refresh keeps the old values and is retried after the next interval
+            breakingPowerLoadedAt = DateTime.UtcNow;
+            breakingPowerLoad = null;
+        }
+    }
+
+    private async Task<int> LoadBreakingPower(string tag, IReadOnlyDictionary<string, int> previous)
+    {
+        try
+        {
+            return ParseBreakingPower(await itemsApi.ItemItemTagDescriptionsGetAsync(tag));
+        }
+        catch (Exception e)
+        {
+            logger.LogError(e, "Could not load the description of {tag}", tag);
+            return previous.GetValueOrDefault(tag);
+        }
+    }
+
+    /// <summary>Highest "Breaking Power N" in the lore lines, 0 if there is none</summary>
+    internal static int ParseBreakingPower(IEnumerable<string> lines)
+    {
+        var max = 0;
+        foreach (var line in lines ?? Enumerable.Empty<string>())
+        {
+            var match = BreakingPowerPattern.Match(ColorCode.Replace(line ?? "", ""));
+            if (match.Success)
+                max = Math.Max(max, int.Parse(match.Groups[1].Value));
+        }
+        return max;
     }
 
     public HashSet<string> GetIntroductionAge(int days)

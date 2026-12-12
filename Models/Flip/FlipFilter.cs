@@ -42,6 +42,7 @@ namespace Coflnet.Sky.Commands.Shared
             AdditionalFilters.Add<DoNotOpenDetailedFlipFilter>();
             AdditionalFilters.Add<MinProfitPercentageDetailedFlipFilter>();
             AdditionalFilters.Add<ItemCategoryDetailedFlipFilter>();
+            AdditionalFilters.Add<BreakingPowerDetailedFlipFilter>();
             AdditionalFilters.Add<AhCategoryDetailedFlipFilter>();
             AdditionalFilters.Add<IntroductionAgeDaysDetailedFlipFilter>();
             AdditionalFilters.Add<ArmorSetDetailedFlipFilter>();
