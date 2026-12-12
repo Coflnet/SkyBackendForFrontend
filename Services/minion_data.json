@@ -58,6 +58,11 @@
      "itemName": "Rotten Flesh",
      "quantity": 80,
      "tag": "ROTTEN_FLESH"
+    },
+    {
+     "itemName": "Wooden Sword",
+     "quantity": 1,
+     "tag": "WOOD_SWORD"
     }
    ],
    [
@@ -70,6 +75,11 @@
      "itemName": "Rotten Flesh",
      "quantity": 240,
      "tag": "ROTTEN_FLESH"
+    },
+    {
+     "itemName": "Wooden Sword",
+     "quantity": 1,
+     "tag": "WOOD_SWORD"
     }
    ],
    [
@@ -82,6 +92,11 @@
      "itemName": "Rotten Flesh",
      "quantity": 560,
      "tag": "ROTTEN_FLESH"
+    },
+    {
+     "itemName": "Wooden Sword",
+     "quantity": 1,
+     "tag": "WOOD_SWORD"
     }
    ],
    [
@@ -94,6 +109,11 @@
      "itemName": "Rotten Flesh",
      "quantity": 1072,
      "tag": "ROTTEN_FLESH"
+    },
+    {
+     "itemName": "Wooden Sword",
+     "quantity": 1,
+     "tag": "WOOD_SWORD"
     }
    ],
    [
@@ -111,6 +131,11 @@
      "itemName": "Rotten Flesh",
      "quantity": 1072,
      "tag": "ROTTEN_FLESH"
+    },
+    {
+     "itemName": "Wooden Sword",
+     "quantity": 1,
+     "tag": "WOOD_SWORD"
     }
    ],
    [
@@ -128,6 +153,11 @@
      "itemName": "Rotten Flesh",
      "quantity": 1072,
      "tag": "ROTTEN_FLESH"
+    },
+    {
+     "itemName": "Wooden Sword",
+     "quantity": 1,
+     "tag": "WOOD_SWORD"
     }
    ],
    [
@@ -145,6 +175,11 @@
      "itemName": "Rotten Flesh",
      "quantity": 1072,
      "tag": "ROTTEN_FLESH"
+    },
+    {
+     "itemName": "Wooden Sword",
+     "quantity": 1,
+     "tag": "WOOD_SWORD"
     }
    ],
    [
@@ -162,6 +197,11 @@
      "itemName": "Rotten Flesh",
      "quantity": 1072,
      "tag": "ROTTEN_FLESH"
+    },
+    {
+     "itemName": "Wooden Sword",
+     "quantity": 1,
+     "tag": "WOOD_SWORD"
     }
    ],
    [
@@ -179,6 +219,11 @@
      "itemName": "Rotten Flesh",
      "quantity": 1072,
      "tag": "ROTTEN_FLESH"
+    },
+    {
+     "itemName": "Wooden Sword",
+     "quantity": 1,
+     "tag": "WOOD_SWORD"
     }
    ],
    [
@@ -196,25 +241,25 @@
      "itemName": "Rotten Flesh",
      "quantity": 1072,
      "tag": "ROTTEN_FLESH"
+    },
+    {
+     "itemName": "Wooden Sword",
+     "quantity": 1,
+     "tag": "WOOD_SWORD"
     }
    ],
    [
     {
-     "itemName": "Revenant Viscera",
-     "quantity": 64,
-     "tag": "REVENANT_VISCERA"
-    },
-    {
-     "itemName": "Coins",
-     "quantity": 2000000,
-     "tag": "BURNING_COINS"
+     "itemName": "Revenant Minion XII Upgrade Stone",
+     "quantity": 1,
+     "tag": "GENERATOR_UPGRADE_STONE_REVENANT_12"
     }
    ]
   ],
   "products": [
    {
     "itemName": "Rotten Flesh",
-    "perTime": 3,
+    "perTime": 3.16,
     "npcPrice": 2,
     "exp": null,
     "expType": null,
@@ -284,6 +329,11 @@
      "itemName": "String",
      "quantity": 80,
      "tag": "STRING"
+    },
+    {
+     "itemName": "Wooden Sword",
+     "quantity": 1,
+     "tag": "WOOD_SWORD"
     }
    ],
    [
@@ -296,6 +346,11 @@
      "itemName": "String",
      "quantity": 240,
      "tag": "STRING"
+    },
+    {
+     "itemName": "Wooden Sword",
+     "quantity": 1,
+     "tag": "WOOD_SWORD"
     }
    ],
    [
@@ -308,6 +363,11 @@
      "itemName": "String",
      "quantity": 560,
      "tag": "STRING"
+    },
+    {
+     "itemName": "Wooden Sword",
+     "quantity": 1,
+     "tag": "WOOD_SWORD"
     }
    ],
    [
@@ -320,6 +380,11 @@
      "itemName": "String",
      "quantity": 1072,
      "tag": "STRING"
+    },
+    {
+     "itemName": "Wooden Sword",
+     "quantity": 1,
+     "tag": "WOOD_SWORD"
     }
    ],
    [
@@ -337,6 +402,11 @@
      "itemName": "String",
      "quantity": 1072,
      "tag": "STRING"
+    },
+    {
+     "itemName": "Wooden Sword",
+     "quantity": 1,
+     "tag": "WOOD_SWORD"
     }
    ],
    [
@@ -354,6 +424,11 @@
      "itemName": "String",
      "quantity": 1072,
      "tag": "STRING"
+    },
+    {
+     "itemName": "Wooden Sword",
+     "quantity": 1,
+     "tag": "WOOD_SWORD"
     }
    ],
    [
@@ -371,6 +446,11 @@
      "itemName": "String",
      "quantity": 1072,
      "tag": "STRING"
+    },
+    {
+     "itemName": "Wooden Sword",
+     "quantity": 1,
+     "tag": "WOOD_SWORD"
     }
    ],
    [
@@ -388,6 +468,11 @@
      "itemName": "String",
      "quantity": 1072,
      "tag": "STRING"
+    },
+    {
+     "itemName": "Wooden Sword",
+     "quantity": 1,
+     "tag": "WOOD_SWORD"
     }
    ],
    [
@@ -405,6 +490,11 @@
      "itemName": "String",
      "quantity": 1072,
      "tag": "STRING"
+    },
+    {
+     "itemName": "Wooden Sword",
+     "quantity": 1,
+     "tag": "WOOD_SWORD"
     }
    ],
    [
@@ -422,6 +512,11 @@
      "itemName": "String",
      "quantity": 1072,
      "tag": "STRING"
+    },
+    {
+     "itemName": "Wooden Sword",
+     "quantity": 1,
+     "tag": "WOOD_SWORD"
     }
    ],
    [
@@ -590,7 +685,7 @@
    {
     "itemName": "Potato",
     "perTime": 3,
-    "npcPrice": 1,
+    "npcPrice": 1.5,
     "exp": null,
     "expType": null,
     "tag": "POTATO_ITEM"
@@ -707,14 +802,14 @@
    [
     {
      "itemName": "Enchanted Leather",
-     "quantity": 256,
+     "quantity": 512,
      "tag": "ENCHANTED_LEATHER"
     }
    ],
    [
     {
      "itemName": "Enchanted Leather",
-     "quantity": 512,
+     "quantity": 1024,
      "tag": "ENCHANTED_LEATHER"
     },
     {
@@ -1174,7 +1269,7 @@
    {
     "itemName": "Lapis Lazuli",
     "perTime": 6,
-    "npcPrice": 1,
+    "npcPrice": 0.5,
     "exp": null,
     "expType": null,
     "tag": "INK_SACK:4"
@@ -1518,58 +1613,58 @@
    ],
    [
     {
-     "itemName": "Hay Bale",
-     "quantity": 96,
-     "tag": "HAY_BLOCK"
-    }
-   ],
-   [
-    {
-     "itemName": "Hay Bale",
-     "quantity": 192,
-     "tag": "HAY_BLOCK"
-    }
-   ],
-   [
-    {
-     "itemName": "Hay Bale",
-     "quantity": 384,
-     "tag": "HAY_BLOCK"
-    }
-   ],
-   [
-    {
-     "itemName": "Hay Bale",
-     "quantity": 512,
-     "tag": "HAY_BLOCK"
-    }
-   ],
-   [
-    {
-     "itemName": "Enchanted Hay Bale",
+     "itemName": "Enchanted Wheat",
      "quantity": 8,
-     "tag": "ENCHANTED_HAY_BLOCK"
+     "tag": "ENCHANTED_WHEAT"
     }
    ],
    [
     {
-     "itemName": "Enchanted Hay Bale",
+     "itemName": "Enchanted Wheat",
      "quantity": 16,
-     "tag": "ENCHANTED_HAY_BLOCK"
+     "tag": "ENCHANTED_WHEAT"
     }
    ],
    [
     {
-     "itemName": "Enchanted Hay Bale",
+     "itemName": "Enchanted Wheat",
      "quantity": 32,
-     "tag": "ENCHANTED_HAY_BLOCK"
+     "tag": "ENCHANTED_WHEAT"
     }
    ],
    [
     {
-     "itemName": "Enchanted Hay Bale",
+     "itemName": "Enchanted Wheat",
      "quantity": 64,
-     "tag": "ENCHANTED_HAY_BLOCK"
+     "tag": "ENCHANTED_WHEAT"
+    }
+   ],
+   [
+    {
+     "itemName": "Enchanted Wheat",
+     "quantity": 128,
+     "tag": "ENCHANTED_WHEAT"
+    }
+   ],
+   [
+    {
+     "itemName": "Enchanted Wheat",
+     "quantity": 256,
+     "tag": "ENCHANTED_WHEAT"
+    }
+   ],
+   [
+    {
+     "itemName": "Enchanted Wheat",
+     "quantity": 512,
+     "tag": "ENCHANTED_WHEAT"
+    }
+   ],
+   [
+    {
+     "itemName": "Enchanted Wheat",
+     "quantity": 1024,
+     "tag": "ENCHANTED_WHEAT"
     },
     {
      "itemName": "Pelts",
@@ -1582,15 +1677,15 @@
    {
     "itemName": "Wheat",
     "perTime": 1,
-    "npcPrice": 1,
+    "npcPrice": 2.5,
     "exp": null,
     "expType": null,
     "tag": "WHEAT"
    },
    {
     "itemName": "Seeds",
-    "perTime": 1,
-    "npcPrice": 0.5,
+    "perTime": 1.5,
+    "npcPrice": 1,
     "exp": null,
     "expType": null,
     "tag": "SEEDS"
@@ -1728,7 +1823,7 @@
    {
     "itemName": "Carrot",
     "perTime": 3,
-    "npcPrice": 1,
+    "npcPrice": 1.5,
     "exp": null,
     "expType": null,
     "tag": "CARROT_ITEM"
@@ -1866,7 +1961,7 @@
    {
     "itemName": "Pumpkin",
     "perTime": 1,
-    "npcPrice": 4,
+    "npcPrice": 3,
     "exp": null,
     "expType": null,
     "tag": "PUMPKIN"
@@ -1927,22 +2022,22 @@
    [
     {
      "itemName": "Melon",
-     "quantity": 1152,
-     "tag": "MELON"
+     "quantity": 128,
+     "tag": "MELON_BLOCK"
     }
    ],
    [
     {
      "itemName": "Melon",
-     "quantity": 2304,
-     "tag": "MELON"
+     "quantity": 256,
+     "tag": "MELON_BLOCK"
     }
    ],
    [
     {
      "itemName": "Melon",
-     "quantity": 4608,
-     "tag": "MELON"
+     "quantity": 512,
+     "tag": "MELON_BLOCK"
     }
    ],
    [
@@ -2003,7 +2098,7 @@
   "products": [
    {
     "itemName": "Melon",
-    "perTime": 6,
+    "perTime": 5,
     "npcPrice": 0.5,
     "exp": null,
     "expType": null,
@@ -2147,7 +2242,7 @@
    {
     "itemName": "Red Mushroom",
     "perTime": 0.5,
-    "npcPrice": 4,
+    "npcPrice": 3.5,
     "exp": null,
     "expType": null,
     "tag": "RED_MUSHROOM"
@@ -2155,7 +2250,7 @@
    {
     "itemName": "Brown Mushroom",
     "perTime": 0.5,
-    "npcPrice": 4,
+    "npcPrice": 3.5,
     "exp": null,
     "expType": null,
     "tag": "BROWN_MUSHROOM"
@@ -2293,7 +2388,7 @@
    {
     "itemName": "Cocoa Beans",
     "perTime": 3,
-    "npcPrice": 3,
+    "npcPrice": 1,
     "exp": null,
     "expType": null,
     "tag": "INK_SACK:3"
@@ -2431,7 +2526,7 @@
    {
     "itemName": "Cactus",
     "perTime": 1,
-    "npcPrice": 1,
+    "npcPrice": 1.5,
     "exp": null,
     "expType": null,
     "tag": "CACTUS"
@@ -2569,7 +2664,7 @@
    {
     "itemName": "Sugar Cane",
     "perTime": 1,
-    "npcPrice": 2,
+    "npcPrice": 1.5,
     "exp": null,
     "expType": null,
     "tag": "SUGAR_CANE"
@@ -2781,58 +2876,58 @@
    ],
    [
     {
-     "itemName": "Enchanted Rabbit Foot",
-     "quantity": 32,
-     "tag": "ENCHANTED_RABBIT_FOOT"
+     "itemName": "Enchanted Raw Rabbit",
+     "quantity": 8,
+     "tag": "ENCHANTED_RABBIT"
     }
    ],
    [
     {
-     "itemName": "Enchanted Rabbit Foot",
+     "itemName": "Enchanted Raw Rabbit",
+     "quantity": 24,
+     "tag": "ENCHANTED_RABBIT"
+    }
+   ],
+   [
+    {
+     "itemName": "Enchanted Raw Rabbit",
      "quantity": 64,
-     "tag": "ENCHANTED_RABBIT_FOOT"
+     "tag": "ENCHANTED_RABBIT"
     }
    ],
    [
     {
-     "itemName": "Enchanted Rabbit Foot",
+     "itemName": "Enchanted Raw Rabbit",
      "quantity": 128,
-     "tag": "ENCHANTED_RABBIT_FOOT"
+     "tag": "ENCHANTED_RABBIT"
     }
    ],
    [
     {
-     "itemName": "Enchanted Rabbit Foot",
+     "itemName": "Enchanted Raw Rabbit",
      "quantity": 256,
-     "tag": "ENCHANTED_RABBIT_FOOT"
+     "tag": "ENCHANTED_RABBIT"
     }
    ],
    [
     {
-     "itemName": "Enchanted Rabbit Foot",
+     "itemName": "Enchanted Raw Rabbit",
      "quantity": 512,
-     "tag": "ENCHANTED_RABBIT_FOOT"
+     "tag": "ENCHANTED_RABBIT"
     }
    ],
    [
     {
-     "itemName": "Enchanted Rabbit Hide",
-     "quantity": 256,
-     "tag": "ENCHANTED_RABBIT_HIDE"
+     "itemName": "Enchanted Cooked Rabbit",
+     "quantity": 8,
+     "tag": "ENCHANTED_COOKED_RABBIT"
     }
    ],
    [
     {
-     "itemName": "Enchanted Rabbit Hide",
-     "quantity": 512,
-     "tag": "ENCHANTED_RABBIT_HIDE"
-    }
-   ],
-   [
-    {
-     "itemName": "Enchanted Rabbit Hide",
-     "quantity": 1024,
-     "tag": "ENCHANTED_RABBIT_HIDE"
+     "itemName": "Enchanted Cooked Rabbit",
+     "quantity": 16,
+     "tag": "ENCHANTED_COOKED_RABBIT"
     },
     {
      "itemName": "Pelts",
@@ -2852,7 +2947,7 @@
    },
    {
     "itemName": "Rabbit's Foot",
-    "perTime": 0.35,
+    "perTime": 0.7,
     "npcPrice": 5,
     "exp": null,
     "expType": null,
@@ -2860,7 +2955,7 @@
    },
    {
     "itemName": "Rabbit Hide",
-    "perTime": 0.35,
+    "perTime": 0.7,
     "npcPrice": 5,
     "exp": null,
     "expType": null,
@@ -2999,7 +3094,7 @@
    {
     "itemName": "Nether Wart",
     "perTime": 1,
-    "npcPrice": 3,
+    "npcPrice": 1.5,
     "exp": null,
     "expType": null,
     "tag": "NETHER_STALK"
@@ -3275,7 +3370,7 @@
    {
     "itemName": "Gold Ingot",
     "perTime": 1,
-    "npcPrice": 4,
+    "npcPrice": 3,
     "exp": null,
     "expType": null,
     "tag": "GOLD_INGOT"
@@ -3965,7 +4060,7 @@
    {
     "itemName": "Obsidian",
     "perTime": 1,
-    "npcPrice": 12,
+    "npcPrice": 7,
     "exp": null,
     "expType": null,
     "tag": "OBSIDIAN"
@@ -4535,9 +4630,9 @@
   "upgrade": [
    [
     {
-     "itemName": "Wooden Pickaxe",
+     "itemName": "Wooden Shovel",
      "quantity": 1,
-     "tag": "WOOD_PICKAXE"
+     "tag": "WOOD_SPADE"
     },
     {
      "itemName": "Clay",
@@ -4767,7 +4862,7 @@
    {
     "itemName": "Potato",
     "perTime": 0.01,
-    "npcPrice": 1,
+    "npcPrice": 1.5,
     "exp": null,
     "expType": null,
     "tag": "POTATO_ITEM"
@@ -4775,7 +4870,7 @@
    {
     "itemName": "Carrot",
     "perTime": 0.01,
-    "npcPrice": 1,
+    "npcPrice": 1.5,
     "exp": null,
     "expType": null,
     "tag": "CARROT_ITEM"
@@ -5499,44 +5594,44 @@
    ],
    [
     {
-     "itemName": "Enchanted Ghast Tear",
-     "quantity": 800,
-     "tag": "ENCHANTED_GHAST_TEAR"
+     "itemName": "Silver Fang",
+     "quantity": 32,
+     "tag": "SILVER_FANG"
     }
    ],
    [
     {
-     "itemName": "Enchanted Ghast Tear",
-     "quantity": 1600,
-     "tag": "ENCHANTED_GHAST_TEAR"
+     "itemName": "Silver Fang",
+     "quantity": 64,
+     "tag": "SILVER_FANG"
     }
    ],
    [
     {
-     "itemName": "Enchanted Ghast Tear",
-     "quantity": 3200,
-     "tag": "ENCHANTED_GHAST_TEAR"
+     "itemName": "Silver Fang",
+     "quantity": 128,
+     "tag": "SILVER_FANG"
     }
    ],
    [
     {
-     "itemName": "Enchanted Ghast Tear",
-     "quantity": 6400,
-     "tag": "ENCHANTED_GHAST_TEAR"
+     "itemName": "Silver Fang",
+     "quantity": 256,
+     "tag": "SILVER_FANG"
     }
    ],
    [
     {
-     "itemName": "Enchanted Ghast Tear",
-     "quantity": 12800,
-     "tag": "ENCHANTED_GHAST_TEAR"
+     "itemName": "Silver Fang",
+     "quantity": 512,
+     "tag": "SILVER_FANG"
     }
    ],
    [
     {
-     "itemName": "Enchanted Ghast Tear",
-     "quantity": 25600,
-     "tag": "ENCHANTED_GHAST_TEAR"
+     "itemName": "Silver Fang",
+     "quantity": 1024,
+     "tag": "SILVER_FANG"
     },
     {
      "itemName": "Coins",
@@ -6619,16 +6714,16 @@
  {
   "name": "Fishing Minion",
   "tierDelay": [
-   78,
    75,
-   72,
-   72,
-   68,
-   68,
-   62.5,
-   62.5,
-   53,
-   53,
+   75,
+   67,
+   67,
+   59,
+   59,
+   51,
+   51,
+   43,
+   43,
    35,
    30
   ],
@@ -6741,7 +6836,7 @@
   "products": [
    {
     "itemName": "Raw Fish",
-    "perTime": 0.5,
+    "perTime": 0.54,
     "npcPrice": 6,
     "exp": null,
     "expType": null,
@@ -6749,7 +6844,7 @@
    },
    {
     "itemName": "Raw Salmon",
-    "perTime": 0.25,
+    "perTime": 0.225,
     "npcPrice": 10,
     "exp": null,
     "expType": null,
@@ -6757,7 +6852,7 @@
    },
    {
     "itemName": "Pufferfish",
-    "perTime": 0.12,
+    "perTime": 0.117,
     "npcPrice": 15,
     "exp": null,
     "expType": null,
@@ -6765,7 +6860,7 @@
    },
    {
     "itemName": "Clownfish",
-    "perTime": 0.04,
+    "perTime": 0.036,
     "npcPrice": 20,
     "exp": null,
     "expType": null,
@@ -6773,7 +6868,7 @@
    },
    {
     "itemName": "Prismarine Crystals",
-    "perTime": 0.03,
+    "perTime": 0.02734,
     "npcPrice": 5,
     "exp": null,
     "expType": null,
@@ -6781,7 +6876,7 @@
    },
    {
     "itemName": "Prismarine Shard",
-    "perTime": 0.03,
+    "perTime": 0.02734,
     "npcPrice": 5,
     "exp": null,
     "expType": null,
@@ -6789,7 +6884,7 @@
    },
    {
     "itemName": "Sponge",
-    "perTime": 0.03,
+    "perTime": 0.02734,
     "npcPrice": 20,
     "exp": null,
     "expType": null,
@@ -7066,7 +7161,7 @@
    {
     "itemName": "Coal",
     "perTime": 1,
-    "npcPrice": 2,
+    "npcPrice": 1,
     "exp": null,
     "expType": null,
     "tag": "COAL"
@@ -7342,7 +7437,7 @@
    {
     "itemName": "Mithril",
     "perTime": 1,
-    "npcPrice": 10,
+    "npcPrice": 8,
     "exp": null,
     "expType": null,
     "tag": "MITHRIL_ORE"
@@ -7389,6 +7484,11 @@
      "itemName": "Ender Pearl",
      "quantity": 64,
      "tag": "ENDER_PEARL"
+    },
+    {
+     "itemName": "Wooden Sword",
+     "quantity": 1,
+     "tag": "WOOD_SWORD"
     }
    ],
    [
@@ -7401,6 +7501,11 @@
      "itemName": "Obsidian",
      "quantity": 80,
      "tag": "OBSIDIAN"
+    },
+    {
+     "itemName": "Wooden Pickaxe",
+     "quantity": 1,
+     "tag": "WOOD_PICKAXE"
     }
    ],
    [
@@ -7413,6 +7518,11 @@
      "itemName": "Ender Pearl",
      "quantity": 192,
      "tag": "ENDER_PEARL"
+    },
+    {
+     "itemName": "Wooden Sword",
+     "quantity": 1,
+     "tag": "WOOD_SWORD"
     }
    ],
    [
@@ -7425,6 +7535,11 @@
      "itemName": "Obsidian",
      "quantity": 560,
      "tag": "OBSIDIAN"
+    },
+    {
+     "itemName": "Wooden Pickaxe",
+     "quantity": 1,
+     "tag": "WOOD_PICKAXE"
     }
    ],
    [
@@ -7442,6 +7557,11 @@
      "itemName": "Ender Pearl",
      "quantity": 192,
      "tag": "ENDER_PEARL"
+    },
+    {
+     "itemName": "Wooden Sword",
+     "quantity": 1,
+     "tag": "WOOD_SWORD"
     }
    ],
    [
@@ -7459,6 +7579,11 @@
      "itemName": "Obsidian",
      "quantity": 1072,
      "tag": "OBSIDIAN"
+    },
+    {
+     "itemName": "Wooden Pickaxe",
+     "quantity": 1,
+     "tag": "WOOD_PICKAXE"
     }
    ],
    [
@@ -7476,6 +7601,11 @@
      "itemName": "Ender Pearl",
      "quantity": 192,
      "tag": "ENDER_PEARL"
+    },
+    {
+     "itemName": "Wooden Sword",
+     "quantity": 1,
+     "tag": "WOOD_SWORD"
     }
    ],
    [
@@ -7493,6 +7623,11 @@
      "itemName": "Obsidian",
      "quantity": 1072,
      "tag": "OBSIDIAN"
+    },
+    {
+     "itemName": "Wooden Pickaxe",
+     "quantity": 1,
+     "tag": "WOOD_PICKAXE"
     }
    ],
    [
@@ -7515,6 +7650,11 @@
      "itemName": "Ender Pearl",
      "quantity": 192,
      "tag": "ENDER_PEARL"
+    },
+    {
+     "itemName": "Wooden Sword",
+     "quantity": 1,
+     "tag": "WOOD_SWORD"
     }
    ],
    [
@@ -7532,6 +7672,11 @@
      "itemName": "Obsidian",
      "quantity": 1072,
      "tag": "OBSIDIAN"
+    },
+    {
+     "itemName": "Wooden Pickaxe",
+     "quantity": 1,
+     "tag": "WOOD_PICKAXE"
     }
    ],
    [
@@ -7554,6 +7699,11 @@
      "itemName": "Ender Pearl",
      "quantity": 192,
      "tag": "ENDER_PEARL"
+    },
+    {
+     "itemName": "Wooden Sword",
+     "quantity": 1,
+     "tag": "WOOD_SWORD"
     }
    ]
   ],
@@ -7568,11 +7718,19 @@
    },
    {
     "itemName": "Obsidian",
-    "perTime": 2.42,
-    "npcPrice": 12,
+    "perTime": 2.5,
+    "npcPrice": 7,
     "exp": null,
     "expType": null,
     "tag": "OBSIDIAN"
+   },
+   {
+    "itemName": "Enchanted Ender Pearl",
+    "perTime": 0.000625,
+    "npcPrice": 140,
+    "exp": null,
+    "expType": null,
+    "tag": "ENCHANTED_ENDER_PEARL"
    }
   ]
  },
@@ -7679,6 +7837,13 @@
    [
     {
      "itemName": "Concentrated Stone",
+     "quantity": 4,
+     "tag": "CONCENTRATED_STONE"
+    }
+   ],
+   [
+    {
+     "itemName": "Concentrated Stone",
      "quantity": 8,
      "tag": "CONCENTRATED_STONE"
     }
@@ -7687,13 +7852,6 @@
     {
      "itemName": "Concentrated Stone",
      "quantity": 16,
-     "tag": "CONCENTRATED_STONE"
-    }
-   ],
-   [
-    {
-     "itemName": "Concentrated Stone",
-     "quantity": 32,
      "tag": "CONCENTRATED_STONE"
     },
     {
@@ -7706,7 +7864,7 @@
   "products": [
    {
     "itemName": "Hard Stone",
-    "perTime": 1,
+    "perTime": 2,
     "npcPrice": 1,
     "exp": null,
     "expType": null,
@@ -7981,7 +8139,7 @@
    {
     "itemName": "Red Sand",
     "perTime": 1,
-    "npcPrice": 2,
+    "npcPrice": 5,
     "exp": null,
     "expType": null,
     "tag": "SAND:1"
@@ -8166,6 +8324,11 @@
      "itemName": "Blaze Rod",
      "quantity": 80,
      "tag": "BLAZE_ROD"
+    },
+    {
+     "itemName": "Wooden Sword",
+     "quantity": 1,
+     "tag": "WOOD_SWORD"
     }
    ],
    [
@@ -8243,8 +8406,23 @@
    ],
    [
     {
+     "itemName": "Derelict Ashe",
+     "quantity": 400,
+     "tag": "DERELICT_ASHE"
+    },
+    {
+     "itemName": "Blaze Rod",
+     "quantity": 80,
+     "tag": "BLAZE_ROD"
+    },
+    {
+     "itemName": "Wooden Sword",
+     "quantity": 1,
+     "tag": "WOOD_SWORD"
+    },
+    {
      "itemName": "Molten Powder",
-     "quantity": 256,
+     "quantity": 760,
      "tag": "MOLTEN_POWDER"
     },
     {
@@ -8441,7 +8619,14 @@
    [
     {
      "itemName": "Sunflower",
-     "quantity": 256,
+     "quantity": 160,
+     "tag": "DOUBLE_PLANT"
+    }
+   ],
+   [
+    {
+     "itemName": "Sunflower",
+     "quantity": 320,
      "tag": "DOUBLE_PLANT"
     }
    ],
@@ -8477,13 +8662,6 @@
     {
      "itemName": "Enchanted Sunflower",
      "quantity": 128,
-     "tag": "ENCHANTED_SUNFLOWER"
-    }
-   ],
-   [
-    {
-     "itemName": "Enchanted Sunflower",
-     "quantity": 256,
      "tag": "ENCHANTED_SUNFLOWER"
     }
    ],

@@ -102,8 +102,12 @@ public class MinionCalculatorTests
 
         // Enchanted cobblestone worth a full 160 raw: compaction is pure upside over a long absence.
         var fair = new MinionCalculator(Prices(("COBBLESTONE", 3, 2), ("ENCHANTED_COBBLESTONE", 480, 320)), null, compaction);
-        var fairOutlook = fair.Evaluate(Cobblestone(), 1, weekLong);
+        var fairOutlook = fair.Evaluate(Cobblestone() with { Storage = [256, 256] }, 1, weekLong);
+        fair.Evaluate(Cobblestone(), 1, weekLong).Compacted.Should().BeFalse("64 items cannot reach the first batch of 160");
         fairOutlook.Compacted.Should().BeTrue();
+
+        fair.Evaluate(Cobblestone() with { Storage = [192] }, 1, weekLong).Compacted.Should().BeFalse(
+            "three slots fit the first raw batch but leave no room for its output alongside another batch");
 
         // The wiki's own warning: 160 glowstone dust is worth far more than one enchanted glowstone.
         // Over a short absence, where storage never fills, compacting only destroys value.
@@ -374,9 +378,33 @@ public class MinionCalculatorTests
 
         var steps = MinionCalculator.ResolveCompaction(recipes, new[] { "BLAZE_POWDER", "COBBLESTONE", "ENCHANTED_IRON" });
 
-        steps["BLAZE_POWDER"].Should().Be(new MinionCompaction("ENCHANTED_BLAZE_ROD", 160 * 160));
+        steps["BLAZE_POWDER"].Should().Be(new MinionCompaction("ENCHANTED_BLAZE_ROD", 160 * 160, new("ENCHANTED_BLAZE_POWDER", 160)));
         steps["COBBLESTONE"].Should().Be(new MinionCompaction("ENCHANTED_COBBLESTONE", 160));
         steps.Should().NotContainKey("ENCHANTED_IRON", "a multi-ingredient craft is not compaction");
+    }
+
+    [Test]
+    public void CompactedStorageReservesRawStacksAndUsesTheActualNpcPrice()
+    {
+        var calc = new MinionCalculator(new Dictionary<string, MinionItemPrice> { ["VERY_CRUDE_GABAGOOL"] = new(0, 0, 1) });
+        var steps = new Dictionary<string, MinionCompaction> { ["CRUDE_GABAGOOL"] = new("VERY_CRUDE_GABAGOOL", 192) };
+        var minion = Cobblestone() with { Storage = [256], Products = [Product("CRUDE_GABAGOOL", 1, npc: 1)] };
+        var visit = new MinionQuery { OfflineSeconds = 192 * 28 };
+        var outlook = calc.EvaluateSetup(minion, 1, visit, steps);
+        outlook.SecondsToFill.Should().Be(64 * 192 * 28);
+        (outlook.CoinsPerDay * visit.OfflineSeconds / 86400).Should().BeApproximately(1, 1e-6);
+    }
+
+    [TestCase(159, 159)]
+    [TestCase(321, 401)]
+    [TestCase(25761, 40201)]
+    public void CompactionPricesOnlyWholeBatchesAndKeepsTheRemainder(int produced, double proceeds)
+    {
+        var steps = new Dictionary<string, MinionCompaction> { ["COBBLESTONE"] = new("SECOND", 25600, new("FIRST", 160)) };
+        var calc = new MinionCalculator(Prices(("FIRST", 200, 200), ("SECOND", 40000, 40000)));
+        var visit = new MinionQuery { OfflineSeconds = produced * 28 };
+        var outlook = calc.EvaluateSetup(Cobblestone() with { Storage = [960] }, 1, visit, steps);
+        (outlook.CoinsPerDay * visit.OfflineSeconds / 86400).Should().BeApproximately(proceeds, 1e-6);
     }
 
     /// <summary>A Super Compactor does two steps, so following more than that would overstate storage.</summary>
@@ -393,7 +421,7 @@ public class MinionCalculatorTests
         MinionCalculator.ResolveCompaction(recipes, new[] { "RAW" }, maxDepth: 1)["RAW"]
             .Should().Be(new MinionCompaction("TIER_ONE", 160));
         MinionCalculator.ResolveCompaction(recipes, new[] { "RAW" }, maxDepth: 2)["RAW"]
-            .Should().Be(new MinionCompaction("TIER_TWO", 160 * 160));
+            .Should().Be(new MinionCompaction("TIER_TWO", 160 * 160, new("TIER_ONE", 160)));
     }
 
     /// <summary>Ranking follows the objective, so the coin answer and the experience answer can differ.</summary>
