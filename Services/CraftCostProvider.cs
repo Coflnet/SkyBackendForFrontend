@@ -1,8 +1,10 @@
 using System;
-using System.Collections.Concurrent;
+using System.Collections.Generic;
+using System.Net.Http;
+using System.Net.Http.Json;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
-using Coflnet.Sky.Crafts.Client.Api;
 
 namespace Coflnet.Sky.Commands.Shared
 {
@@ -16,45 +18,49 @@ namespace Coflnet.Sky.Commands.Shared
     }
 
     /// <summary>
-    /// <see cref="ICraftCostProvider"/> backed by the crafts service. Results (including "no craft cost")
-    /// are cached per tag, failures and timeouts yield null (= no cap) and are cached briefly.
+    /// Use SkyCrafts' published unit costs. Live acquisition plans call back into
+    /// auction pricing, so requesting one here would recursively request its own cap.
     /// </summary>
-    public class CraftCostProvider : ICraftCostProvider
+    public class CraftCostProvider(HttpClient client, string baseUrl) : ICraftCostProvider
     {
-        private static readonly TimeSpan CacheDuration = TimeSpan.FromMinutes(30);
-        private static readonly TimeSpan FailureCacheDuration = TimeSpan.FromMinutes(1);
-        private static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(2);
-        private readonly ICraftsApi craftsApi;
-        private readonly ConcurrentDictionary<string, (DateTime expires, double? cost)> cache = new();
-
-        public CraftCostProvider(ICraftsApi craftsApi)
-        {
-            this.craftsApi = craftsApi;
-        }
+        private record UnitCost(double? Cost, DateTime LastUpdated);
+        private readonly object gate = new();
+        private Task<Dictionary<string, UnitCost>> snapshot;
+        private DateTime refreshAt;
 
         /// <inheritdoc />
         public async Task<double?> GetUnitCraftCost(string itemTag)
         {
-            if (string.IsNullOrEmpty(itemTag))
+            if (string.IsNullOrEmpty(itemTag) || string.IsNullOrWhiteSpace(baseUrl))
                 return null;
-            if (cache.TryGetValue(itemTag, out var cached) && cached.expires > DateTime.UtcNow)
-                return cached.cost;
+            Task<Dictionary<string, UnitCost>> current;
+            lock (gate)
+            {
+                if (snapshot == null || snapshot.IsCompleted && DateTime.UtcNow >= refreshAt)
+                    snapshot = Load();
+                current = snapshot;
+            }
+            var costs = await current;
+            if (costs.TryGetValue(itemTag, out var item) && item?.Cost is > 0
+                && double.IsFinite(item.Cost.Value) && item.LastUpdated >= DateTime.UtcNow.AddMinutes(-30))
+                return item.Cost;
+            return null;
+        }
+
+        private async Task<Dictionary<string, UnitCost>> Load()
+        {
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(2));
             try
             {
-                using var cts = new CancellationTokenSource(RequestTimeout);
-                var plan = await craftsApi.GetAcquisitionAsync(itemTag, 1, cancellationToken: cts.Token);
-                // CraftCost is the cost of the requested quantity (1) via the craft path. Recipes that yield more
-                // than one item per craft (e.g. 3 PAPER) make this an overestimate, which only loosens the cap.
-                double? cost = plan != null && plan.CraftEnough && plan.CraftCost > 0
-                    ? plan.CraftCost / Math.Max(1, plan.Quantity)
-                    : null;
-                cache[itemTag] = (DateTime.UtcNow + CacheDuration, cost);
-                return cost;
+                var costs = await client.GetFromJsonAsync<Dictionary<string, UnitCost>>(
+                    $"{baseUrl.TrimEnd('/')}/Crafts/unit-costs", timeout.Token);
+                refreshAt = DateTime.UtcNow.AddMinutes(5);
+                return costs ?? new();
             }
-            catch (Exception)
+            catch (Exception e) when (e is HttpRequestException or OperationCanceledException or JsonException)
             {
-                cache[itemTag] = (DateTime.UtcNow + FailureCacheDuration, null);
-                return null;
+                refreshAt = DateTime.UtcNow.AddMinutes(1);
+                return new();
             }
         }
     }

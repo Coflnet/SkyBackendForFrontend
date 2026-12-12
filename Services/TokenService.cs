@@ -108,9 +108,9 @@ public class TokenService
             email = GetEmailFromToken(token);
             return true;
         }
-        catch(Microsoft.IdentityModel.Tokens.SecurityTokenMalformedException e)
+        catch (SecurityTokenMalformedException)
         {
-            logger.LogError(e, "Token format of token {token} is invalid", token);
+            logger.LogDebug("Malformed session token");
             email = null;
             return false;
         }

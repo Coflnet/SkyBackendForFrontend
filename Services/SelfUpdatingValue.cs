@@ -1,6 +1,8 @@
 using System;
 using StackExchange.Redis;
+using System.Threading;
 using System.Threading.Tasks;
+using Newtonsoft.Json;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 
@@ -15,7 +17,10 @@ namespace Coflnet.Sky.Commands.Shared
         private string UserId;
         private string Key;
         private volatile bool IsDisposed = false;
-        private DateTime LastUpdateReceived = DateTime.UtcNow;
+        private volatile string lastReceived;
+        private int generation;
+        private readonly SemaphoreSlim recovery = new(1, 1);
+        private Func<T> defaultValue;
 
         ChannelMessageQueue subTask;
 
@@ -27,31 +32,39 @@ namespace Coflnet.Sky.Commands.Shared
 
         public static async Task<SelfUpdatingValue<T>> Create(string userId, string key, Func<T> defaultGetter = null)
         {
-            var instance = new SelfUpdatingValue<T>(userId, key);
-            SettingsService settings = GetService();
-            instance.subTask = await CreateSubscription(userId, key, defaultGetter, instance, settings);
-            // if instance is already disposed we need to unsubscribe, this may or may not be bullshit
+            var instance = new SelfUpdatingValue<T>(userId, key) { defaultValue = defaultGetter };
+            instance.subTask = await instance.Subscribe();
             if (instance.IsDisposed)
                 instance.Dispose();
             return instance;
         }
 
-        private static async Task<ChannelMessageQueue> CreateSubscription(string userId, string key, Func<T> defaultGetter, SelfUpdatingValue<T> instance, SettingsService settings)
+        private Task<ChannelMessageQueue> Subscribe()
         {
-            var sub = await settings.GetAndSubscribe<T>(userId, key, v =>
+            var next = generation + 1;
+            return GetService().GetAndSubscribe<T>(UserId, Key, v => Receive(next, v), defaultValue);
+        }
+
+        internal void Receive(int source, T value)
+        {
+            lock (recovery)
             {
-                instance.LastUpdateReceived = DateTime.UtcNow;
-                if (v == null) // should not be null
-                    v = SettingsService.DefaultFor<T>(defaultGetter);
-                if (instance.ShouldPreventUpdate?.Invoke(v) ?? false)
+                if (IsDisposed || source < generation)
                     return;
-                instance.OnChange?.Invoke(v);
-                instance.Value = v;
-                instance.AfterChange?.Invoke(v);
-                if (instance.IsDisposed)
-                    instance.Dispose();
-            }, defaultGetter);
-            return sub;
+                value ??= SettingsService.DefaultFor(defaultValue);
+                var serialized = JsonConvert.SerializeObject(value);
+                if (ShouldPreventUpdate?.Invoke(value) != true)
+                {
+                    OnChange?.Invoke(value);
+                    if (IsDisposed)
+                        return;
+                    Value = value;
+                    AfterChange?.Invoke(value);
+                }
+                // A suppressed own echo confirms the write. A failed refresh must leave the old subscription live.
+                lastReceived = serialized;
+                generation = source;
+            }
         }
 
         public static Task<SelfUpdatingValue<T>> CreateNoUpdate(Func<T> valGet)
@@ -73,8 +86,7 @@ namespace Coflnet.Sky.Commands.Shared
         public void Dispose()
         {
             IsDisposed = true;
-            subTask?.Unsubscribe();
-            subTask = null;
+            Interlocked.Exchange(ref subTask, null)?.Unsubscribe();
             Value = default;
             AfterChange = null;
             OnChange = null;
@@ -104,21 +116,29 @@ namespace Coflnet.Sky.Commands.Shared
             }
             if (newValue == null)
                 throw new ArgumentNullException(nameof(newValue));
-            await GetService().UpdateSetting(UserId, Key, newValue);
-            await Task.Delay(500); // wait for redis to update
-            if (!IsDisposed && LastUpdateReceived < DateTime.UtcNow.AddSeconds(-5))
+            var expected = JsonConvert.SerializeObject(newValue);
+            await GetService().UpdateSerialized(UserId, Key, expected);
+            await Task.Delay(500); // allow the Redis echo to arrive
+            bool Confirmed() => IsDisposed || lastReceived == expected;
+            if (Confirmed())
+                return;
+
+            await recovery.WaitAsync();
+            try
             {
+                if (Confirmed())
+                    return;
+                // Another writer may have won. Subscribe and read the authoritative value, never replay the write.
                 DiHandler.GetService<ILogger<SelfUpdatingValue<T>>>().LogWarning(
-                    "SelfUpdatingValue {UserId}/{Key} did not receive an update in the last 5 seconds from {lastUpdate} to {now}, this may indicate a desync. Re-subscribing.",
-                    UserId, Key, LastUpdateReceived, DateTime.UtcNow);
-                // apaarently updating did desync, resubscribe
-                subTask?.Unsubscribe();
-                subTask = await CreateSubscription(UserId, Key, null, this, GetService());
-                if (IsDisposed) // disposed while resubscribing
-                {
-                    subTask?.Unsubscribe();
-                    subTask = null;
-                }
+                    "Missing settings confirmation for {Key}, refreshing subscription", Key);
+                var replacement = await Subscribe();
+                Interlocked.Exchange(ref subTask, replacement)?.Unsubscribe();
+                if (IsDisposed)
+                    Dispose();
+            }
+            finally
+            {
+                recovery.Release();
             }
         }
 

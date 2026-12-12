@@ -33,13 +33,13 @@ namespace Coflnet.Sky.Commands.Shared
                 {
                     // subscribe, get then process subscription to not loose any update
                     subTask = con?.GetSubscriber().SubscribeAsync(RedisChannel.Literal(GetSubKey(userId, key)));
+                    var sub = subTask == null ? null : await subTask.ConfigureAwait(false);
                     T val = await GetCurrentValue(userId, key, defaultGetter);
                     update(val);
 
                     if (con == null)
                         return null;
 
-                    var sub = await subTask.ConfigureAwait(false);
                     sub.OnMessage(a =>
                     {
                         update(Deserialize<T>(a.Message));
@@ -111,20 +111,23 @@ namespace Coflnet.Sky.Commands.Shared
             return userId + key;
         }
 
-        public async Task UpdateSetting<T>(string userId, string key, T data)
+        public Task UpdateSetting<T>(string userId, string key, T data)
+            => UpdateSerialized(userId, key, JsonConvert.SerializeObject(data));
+
+        internal async Task UpdateSerialized(string userId, string key, string serialized)
         {
             for (int i = 0; i < 4; i++)
             {
                 try
                 {
-                    await api.UpdateSettingAsync(userId, key, JsonConvert.SerializeObject(JsonConvert.SerializeObject(data)), 0, new System.Threading.CancellationTokenSource(3000).Token);
+                    await api.UpdateSettingAsync(userId, key, JsonConvert.SerializeObject(serialized), 0, new System.Threading.CancellationTokenSource(3000).Token);
                     return;
                 }
                 catch (Exception e)
                 {
                     await Task.Delay(500 * ((i + 1) * (i + 1)));
                     if (i > 0)
-                        Console.WriteLine($"failed to update settings {e.Message} \n" + JsonConvert.SerializeObject(data));
+                        Console.WriteLine($"Failed to update setting {key} ({e.GetType().Name})");
                     if (i == 3)
                         throw;
                 }
