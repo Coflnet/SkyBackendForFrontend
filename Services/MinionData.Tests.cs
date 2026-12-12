@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using System.Linq;
 using AwesomeAssertions;
 using NUnit.Framework;
@@ -11,31 +10,21 @@ namespace Coflnet.Sky.Commands.Shared;
 /// </summary>
 public class MinionDataTests
 {
-    /// <summary>The minion families Hypixel served on 2026-08-23, by display name.</summary>
+    /// <summary>Generator families in Hypixel's item catalog for SkyBlock 0.28.</summary>
     private static readonly string[] LiveMinions =
     {
         "Acacia", "Birch", "Blaze", "Cactus", "Carrot", "Cave Spider", "Chicken", "Clay", "Coal",
-        "Cobblestone", "Cocoa Beans", "Cow", "Creeper", "Dark Oak", "Diamond", "Emerald", "End Stone",
-        "Enderman", "Fishing", "Flower", "Ghast", "Glowstone", "Gold", "Gravel", "Hard Stone", "Ice",
-        "Inferno", "Iron", "Jungle", "Lapis", "Lily Pad", "Magma Cube", "Melon", "Mithril", "Mushroom",
-        "Mycelium", "Nether Wart", "Oak", "Obsidian", "Pig", "Potato", "Pumpkin", "Quartz", "Rabbit",
-        "Red Sand", "Redstone", "Revenant", "Sand", "Sheep", "Skeleton", "Slime", "Snow", "Spider",
-        "Spruce", "Sugar Cane", "Sunflower", "Tarantula", "Vampire", "Voidling", "Wheat", "Zombie"
+        "Cobblestone", "Cocoa Beans", "Cod", "Copper", "Cow", "Creeper", "Dark Oak", "Diamond", "Emerald",
+        "End Stone", "Enderman", "Fishing", "Flower", "Ghast", "Glowstone", "Gold", "Gravel", "Hard Stone",
+        "Ice", "Inferno", "Iron", "Jungle", "Lapis", "Lily Pad", "Magma Cube", "Melon", "Mithril", "Mushroom",
+        "Mycelium", "Nether Wart", "Oak", "Obsidian", "Pig", "Potato", "Pufferfish", "Pumpkin", "Quartz",
+        "Rabbit", "Red Sand", "Redstone", "Revenant", "Salmon", "Sand", "Sheep", "Skeleton", "Slime", "Snow",
+        "Spider", "Sponge", "Spruce", "Squid", "Sugar Cane", "Sunflower", "Sven", "Tarantula", "Tropical Fish",
+        "Vampire", "Voidling", "Wheat", "Zombie"
     };
 
-    /// <summary>
-    /// Minions the game has and the table does not. Lily Pad arrived after the table was last built
-    /// and has no per-tier figures published anywhere reachable -- no wiki page, no lore on the item,
-    /// nothing in the resource api -- so it is recorded rather than guessed at. Shrink this list when
-    /// the numbers become available; never grow it without saying why.
-    /// </summary>
-    private static readonly string[] KnownMissing = { "Lily Pad" };
-
-    /// <summary>
-    /// Minions whose recipe table stops short of the tiers the game offers. Costing them off the steps
-    /// that exist would price the rest at nothing, so <see cref="MinionCalculator"/> reports the gap.
-    /// </summary>
-    private static readonly string[] KnownShortRecipes = { "Tarantula Minion", "Clay Minion", "Fishing Minion" };
+    // The release notes confirm Sven's three drops, but their rates are still unverified.
+    private static readonly string[] MissingProductionRates = { "Sven" };
 
     /// <summary>Names an upgrade step may carry that are deliberately not market items.</summary>
     private static readonly string[] NonMarketRequirements = { "Coins", "Pelts", "North Stars", "Dark Auction purchase" };
@@ -51,7 +40,7 @@ public class MinionDataTests
 
         var absent = LiveMinions.Where(m => !known.Contains($"{m} Minion")).ToArray();
 
-        absent.Should().BeEquivalentTo(KnownMissing,
+        absent.Should().BeEquivalentTo(MissingProductionRates,
             "a minion the game has and the table does not is invisible to every ranking");
     }
 
@@ -84,16 +73,25 @@ public class MinionDataTests
     [Test]
     public void RecipeStepsLineUpWithTiers()
     {
-        var short_ = new List<string>();
         foreach (var minion in Service().MinionData.Values)
         {
-            minion.Upgrade.Count.Should().BeLessThanOrEqualTo(minion.TierDelay.Count,
-                $"{minion.Name} has more recipe steps than tiers");
+            minion.Upgrade.Count.Should().Be(minion.TierDelay.Count, minion.Name);
             minion.Upgrade.FirstOrDefault().Should().NotBeEmpty($"{minion.Name} tier I needs a recipe");
-            if (minion.Upgrade.Count < minion.TierDelay.Count)
-                short_.Add(minion.Name);
         }
-        short_.Should().BeEquivalentTo(KnownShortRecipes);
+    }
+
+    [TestCase("Tarantula Minion", 8, "GENERATOR_UPGRADE_STONE_TARANTULA_12")]
+    [TestCase("Clay Minion", 14, "GENERATOR_UPGRADE_STONE_CLAY_12")]
+    [TestCase("Oak Minion", 23, "GENERATOR_UPGRADE_STONE_OAK_12")]
+    [TestCase("Lily Pad Minion", 15, "GENERATOR_UPGRADE_STONE_LILY_PAD_12")]
+    [TestCase("Sunflower Minion", 13, "COMPACTED_SUNFLOWER")]
+    public void TierTwelveUsesItsOwnRecipe(string name, double delay, string ingredient)
+    {
+        var minion = Service().MinionData[name];
+
+        minion.TierDelay[11].Should().Be(delay);
+        minion.Storage[11].Should().Be(960);
+        minion.Upgrade[11].Should().ContainSingle(cost => cost.Tag == ingredient);
     }
 
     [Test]

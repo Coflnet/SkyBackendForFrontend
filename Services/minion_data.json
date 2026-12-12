@@ -423,6 +423,13 @@
      "quantity": 1072,
      "tag": "STRING"
     }
+   ],
+   [
+    {
+     "itemName": "Tarantula Minion XII Upgrade Stone",
+     "quantity": 1,
+     "tag": "GENERATOR_UPGRADE_STONE_TARANTULA_12"
+    }
    ]
   ],
   "products": [
@@ -4607,6 +4614,13 @@
      "quantity": 512,
      "tag": "ENCHANTED_CLAY_BALL"
     }
+   ],
+   [
+    {
+     "itemName": "Clay Minion XII Upgrade Stone",
+     "quantity": 1,
+     "tag": "GENERATOR_UPGRADE_STONE_CLAY_12"
+    }
    ]
   ],
   "products": [
@@ -5817,7 +5831,8 @@
    38,
    33,
    33,
-   27
+   27,
+   23
   ],
   "storage": [
    64,
@@ -5829,6 +5844,7 @@
    576,
    768,
    768,
+   960,
    960,
    960
   ],
@@ -5914,6 +5930,13 @@
      "itemName": "Enchanted Oak Wood",
      "quantity": 512,
      "tag": "ENCHANTED_OAK_LOG"
+    }
+   ],
+   [
+    {
+     "itemName": "Oak Minion XII Upgrade Stone",
+     "quantity": 1,
+     "tag": "GENERATOR_UPGRADE_STONE_OAK_12"
     }
    ]
   ],
@@ -5941,7 +5964,8 @@
    38,
    33,
    33,
-   27
+   27,
+   23
   ],
   "storage": [
    64,
@@ -5953,6 +5977,7 @@
    576,
    768,
    768,
+   960,
    960,
    960
   ],
@@ -6038,6 +6063,13 @@
      "itemName": "Enchanted Spruce Wood",
      "quantity": 512,
      "tag": "ENCHANTED_SPRUCE_LOG"
+    }
+   ],
+   [
+    {
+     "itemName": "Spruce Minion XII Upgrade Stone",
+     "quantity": 1,
+     "tag": "GENERATOR_UPGRADE_STONE_SPRUCE_12"
     }
    ]
   ],
@@ -6065,7 +6097,8 @@
    38,
    33,
    33,
-   27
+   27,
+   23
   ],
   "storage": [
    64,
@@ -6077,6 +6110,7 @@
    576,
    768,
    768,
+   960,
    960,
    960
   ],
@@ -6162,6 +6196,13 @@
      "itemName": "Enchanted Birch Wood",
      "quantity": 512,
      "tag": "ENCHANTED_BIRCH_LOG"
+    }
+   ],
+   [
+    {
+     "itemName": "Birch Minion XII Upgrade Stone",
+     "quantity": 1,
+     "tag": "GENERATOR_UPGRADE_STONE_BIRCH_12"
     }
    ]
   ],
@@ -6189,7 +6230,8 @@
    38,
    33,
    33,
-   27
+   27,
+   23
   ],
   "storage": [
    64,
@@ -6201,6 +6243,7 @@
    576,
    768,
    768,
+   960,
    960,
    960
   ],
@@ -6286,6 +6329,13 @@
      "itemName": "Enchanted Dark Oak Wood",
      "quantity": 512,
      "tag": "ENCHANTED_DARK_OAK_LOG"
+    }
+   ],
+   [
+    {
+     "itemName": "Dark Oak Minion XII Upgrade Stone",
+     "quantity": 1,
+     "tag": "GENERATOR_UPGRADE_STONE_DARK_OAK_12"
     }
    ]
   ],
@@ -6313,7 +6363,8 @@
    38,
    33,
    33,
-   27
+   27,
+   23
   ],
   "storage": [
    64,
@@ -6325,6 +6376,7 @@
    576,
    768,
    768,
+   960,
    960,
    960
   ],
@@ -6410,6 +6462,13 @@
      "itemName": "Enchanted Acacia Wood",
      "quantity": 512,
      "tag": "ENCHANTED_ACACIA_LOG"
+    }
+   ],
+   [
+    {
+     "itemName": "Acacia Minion XII Upgrade Stone",
+     "quantity": 1,
+     "tag": "GENERATOR_UPGRADE_STONE_ACACIA_12"
     }
    ]
   ],
@@ -6437,7 +6496,8 @@
    38,
    33,
    33,
-   27
+   27,
+   23
   ],
   "storage": [
    64,
@@ -6449,6 +6509,7 @@
    576,
    768,
    768,
+   960,
    960,
    960
   ],
@@ -6534,6 +6595,13 @@
      "itemName": "Enchanted Jungle Wood",
      "quantity": 512,
      "tag": "ENCHANTED_JUNGLE_LOG"
+    }
+   ],
+   [
+    {
+     "itemName": "Jungle Minion XII Upgrade Stone",
+     "quantity": 1,
+     "tag": "GENERATOR_UPGRADE_STONE_JUNGLE_12"
     }
    ]
   ],
@@ -6582,9 +6650,9 @@
   "upgrade": [
    [
     {
-     "itemName": "Wooden Sword",
+     "itemName": "Fishing Rod",
      "quantity": 1,
-     "tag": "WOOD_SWORD"
+     "tag": "FISHING_ROD"
     },
     {
      "itemName": "Raw Fish",
@@ -6661,6 +6729,13 @@
      "quantity": 8,
      "tag": "ENCHANTED_COOKED_FISH"
     }
+   ],
+   [
+    {
+     "itemName": "Cod Minion XII Upgrade Stone",
+     "quantity": 1,
+     "tag": "GENERATOR_UPGRADE_STONE_FISHING_12"
+    }
    ]
   ],
   "products": [
@@ -6715,7 +6790,7 @@
    {
     "itemName": "Sponge",
     "perTime": 0.03,
-    "npcPrice": 50,
+    "npcPrice": 20,
     "exp": null,
     "expType": null,
     "tag": "SPONGE"
@@ -8186,52 +8261,12 @@
   ],
   "products": [
    {
-    "itemName": "Capsaicin Eyedrops",
-    "perTime": 0.007353,
-    "npcPrice": 0,
+    "itemName": "Crude Gabagool",
+    "perTime": 1,
+    "npcPrice": 1,
     "exp": null,
     "expType": null,
-    "tag": "CAPSAICIN_EYEDROPS"
-   },
-   {
-    "itemName": "Chili Pepper",
-    "perTime": 0.007353,
-    "npcPrice": 0,
-    "exp": null,
-    "expType": null,
-    "tag": "CHILI_PEPPER"
-   },
-   {
-    "itemName": "Inferno Vertex",
-    "perTime": 0.0001681,
-    "npcPrice": 0,
-    "exp": null,
-    "expType": null,
-    "tag": "INFERNO_VERTEX"
-   },
-   {
-    "itemName": "Inferno Apex",
-    "perTime": 7.639e-07,
-    "npcPrice": 0,
-    "exp": null,
-    "expType": null,
-    "tag": "INFERNO_APEX"
-   },
-   {
-    "itemName": "Reaper Pepper",
-    "perTime": 2.183e-06,
-    "npcPrice": 0,
-    "exp": null,
-    "expType": null,
-    "tag": "REAPER_PEPPER"
-   },
-   {
-    "itemName": "Gabagool The Fish",
-    "perTime": 2.546e-07,
-    "npcPrice": 0,
-    "exp": null,
-    "expType": null,
-    "tag": "GABAGOOL_THE_FISH"
+    "tag": "CRUDE_GABAGOOL"
    }
   ]
  },
@@ -8372,7 +8407,8 @@
    17,
    16,
    15,
-   14
+   14,
+   13
   ],
   "storage": [
    128,
@@ -8385,6 +8421,7 @@
    704,
    768,
    896,
+   960,
    960
   ],
   "type": "Farming",
@@ -8470,16 +8507,1055 @@
      "quantity": 16,
      "tag": "COMPACTED_SUNFLOWER"
     }
+   ],
+   [
+    {
+     "itemName": "Compacted Sunflower",
+     "quantity": 32,
+     "tag": "COMPACTED_SUNFLOWER"
+    }
    ]
   ],
   "products": [
    {
     "itemName": "Sunflower",
-    "perTime": 3,
-    "npcPrice": 4,
+    "perTime": 1,
+    "npcPrice": 2,
+    "exp": 0.3,
+    "expType": "Farming",
+    "tag": "DOUBLE_PLANT"
+   },
+   {
+    "itemName": "Moonflower",
+    "perTime": 1,
+    "npcPrice": 2,
+    "exp": 0.3,
+    "expType": "Farming",
+    "tag": "MOONFLOWER"
+   }
+  ]
+ },
+ {
+  "name": "Lily Pad Minion",
+  "tierDelay": [
+   37.5,
+   37.5,
+   33.5,
+   33.5,
+   29.5,
+   29.5,
+   25.5,
+   25.5,
+   21.5,
+   21.5,
+   17.5,
+   15
+  ],
+  "storage": [
+   64,
+   192,
+   192,
+   384,
+   384,
+   576,
+   576,
+   768,
+   768,
+   960,
+   960,
+   960
+  ],
+  "type": "Fishing",
+  "upgrade": [
+   [
+    {
+     "itemName": "Lily Pad",
+     "quantity": 64,
+     "tag": "WATER_LILY"
+    },
+    {
+     "itemName": "Fishing Rod",
+     "quantity": 1,
+     "tag": "FISHING_ROD"
+    }
+   ],
+   [
+    {
+     "itemName": "Lily Pad",
+     "quantity": 128,
+     "tag": "WATER_LILY"
+    }
+   ],
+   [
+    {
+     "itemName": "Lily Pad",
+     "quantity": 256,
+     "tag": "WATER_LILY"
+    }
+   ],
+   [
+    {
+     "itemName": "Lily Pad",
+     "quantity": 512,
+     "tag": "WATER_LILY"
+    }
+   ],
+   [
+    {
+     "itemName": "Enchanted Lily Pad",
+     "quantity": 8,
+     "tag": "ENCHANTED_WATER_LILY"
+    }
+   ],
+   [
+    {
+     "itemName": "Enchanted Lily Pad",
+     "quantity": 32,
+     "tag": "ENCHANTED_WATER_LILY"
+    }
+   ],
+   [
+    {
+     "itemName": "Enchanted Lily Pad",
+     "quantity": 64,
+     "tag": "ENCHANTED_WATER_LILY"
+    }
+   ],
+   [
+    {
+     "itemName": "Enchanted Lily Pad",
+     "quantity": 128,
+     "tag": "ENCHANTED_WATER_LILY"
+    }
+   ],
+   [
+    {
+     "itemName": "Enchanted Lily Pad",
+     "quantity": 256,
+     "tag": "ENCHANTED_WATER_LILY"
+    }
+   ],
+   [
+    {
+     "itemName": "Enchanted Lily Pad",
+     "quantity": 512,
+     "tag": "ENCHANTED_WATER_LILY"
+    }
+   ],
+   [
+    {
+     "itemName": "Condensed Lily Pad",
+     "quantity": 8,
+     "tag": "CONDENSED_WATER_LILY"
+    }
+   ],
+   [
+    {
+     "itemName": "Lily Pad Minion XII Upgrade Stone",
+     "quantity": 1,
+     "tag": "GENERATOR_UPGRADE_STONE_LILY_PAD_12"
+    }
+   ]
+  ],
+  "products": [
+   {
+    "itemName": "Lily Pad",
+    "perTime": 1,
+    "npcPrice": 10,
+    "exp": 0.8,
+    "expType": "Fishing",
+    "tag": "WATER_LILY"
+   }
+  ]
+ },
+ {
+  "name": "Cod Minion",
+  "tierDelay": [
+   38,
+   38,
+   34,
+   34,
+   30,
+   30,
+   26,
+   26,
+   22,
+   22,
+   18,
+   15
+  ],
+  "storage": [
+   64,
+   192,
+   192,
+   384,
+   384,
+   576,
+   576,
+   768,
+   768,
+   960,
+   960,
+   960
+  ],
+  "type": "Fishing",
+  "upgrade": [
+   [
+    {
+     "itemName": "Raw Cod",
+     "quantity": 64,
+     "tag": "RAW_FISH"
+    },
+    {
+     "itemName": "Fishing Rod",
+     "quantity": 1,
+     "tag": "FISHING_ROD"
+    }
+   ],
+   [
+    {
+     "itemName": "Raw Cod",
+     "quantity": 128,
+     "tag": "RAW_FISH"
+    }
+   ],
+   [
+    {
+     "itemName": "Raw Cod",
+     "quantity": 256,
+     "tag": "RAW_FISH"
+    }
+   ],
+   [
+    {
+     "itemName": "Raw Cod",
+     "quantity": 512,
+     "tag": "RAW_FISH"
+    }
+   ],
+   [
+    {
+     "itemName": "Enchanted Raw Cod",
+     "quantity": 8,
+     "tag": "ENCHANTED_RAW_FISH"
+    }
+   ],
+   [
+    {
+     "itemName": "Enchanted Raw Cod",
+     "quantity": 24,
+     "tag": "ENCHANTED_RAW_FISH"
+    }
+   ],
+   [
+    {
+     "itemName": "Enchanted Raw Cod",
+     "quantity": 64,
+     "tag": "ENCHANTED_RAW_FISH"
+    }
+   ],
+   [
+    {
+     "itemName": "Enchanted Raw Cod",
+     "quantity": 128,
+     "tag": "ENCHANTED_RAW_FISH"
+    }
+   ],
+   [
+    {
+     "itemName": "Enchanted Raw Cod",
+     "quantity": 256,
+     "tag": "ENCHANTED_RAW_FISH"
+    }
+   ],
+   [
+    {
+     "itemName": "Enchanted Raw Cod",
+     "quantity": 512,
+     "tag": "ENCHANTED_RAW_FISH"
+    }
+   ],
+   [
+    {
+     "itemName": "Enchanted Cooked Cod",
+     "quantity": 8,
+     "tag": "ENCHANTED_COOKED_FISH"
+    }
+   ],
+   [
+    {
+     "itemName": "Cod Minion XII Upgrade Stone",
+     "quantity": 1,
+     "tag": "GENERATOR_UPGRADE_STONE_FISHING_12"
+    }
+   ]
+  ],
+  "products": [
+   {
+    "itemName": "Raw Cod",
+    "perTime": 1,
+    "npcPrice": 6,
+    "exp": 0.5,
+    "expType": "Fishing",
+    "tag": "RAW_FISH"
+   }
+  ]
+ },
+ {
+  "name": "Salmon Minion",
+  "tierDelay": [
+   38,
+   38,
+   34,
+   34,
+   30,
+   30,
+   26,
+   26,
+   22,
+   22,
+   18
+  ],
+  "storage": [
+   64,
+   192,
+   192,
+   384,
+   384,
+   576,
+   576,
+   768,
+   768,
+   960,
+   960
+  ],
+  "type": "Fishing",
+  "upgrade": [
+   [
+    {
+     "itemName": "Raw Salmon",
+     "quantity": 64,
+     "tag": "RAW_FISH:1"
+    },
+    {
+     "itemName": "Fishing Rod",
+     "quantity": 1,
+     "tag": "FISHING_ROD"
+    }
+   ],
+   [
+    {
+     "itemName": "Raw Salmon",
+     "quantity": 128,
+     "tag": "RAW_FISH:1"
+    }
+   ],
+   [
+    {
+     "itemName": "Raw Salmon",
+     "quantity": 256,
+     "tag": "RAW_FISH:1"
+    }
+   ],
+   [
+    {
+     "itemName": "Raw Salmon",
+     "quantity": 512,
+     "tag": "RAW_FISH:1"
+    }
+   ],
+   [
+    {
+     "itemName": "Enchanted Raw Salmon",
+     "quantity": 8,
+     "tag": "ENCHANTED_RAW_SALMON"
+    }
+   ],
+   [
+    {
+     "itemName": "Enchanted Raw Salmon",
+     "quantity": 32,
+     "tag": "ENCHANTED_RAW_SALMON"
+    }
+   ],
+   [
+    {
+     "itemName": "Enchanted Raw Salmon",
+     "quantity": 64,
+     "tag": "ENCHANTED_RAW_SALMON"
+    }
+   ],
+   [
+    {
+     "itemName": "Enchanted Raw Salmon",
+     "quantity": 128,
+     "tag": "ENCHANTED_RAW_SALMON"
+    }
+   ],
+   [
+    {
+     "itemName": "Enchanted Raw Salmon",
+     "quantity": 256,
+     "tag": "ENCHANTED_RAW_SALMON"
+    }
+   ],
+   [
+    {
+     "itemName": "Enchanted Raw Salmon",
+     "quantity": 512,
+     "tag": "ENCHANTED_RAW_SALMON"
+    }
+   ],
+   [
+    {
+     "itemName": "Enchanted Cooked Salmon",
+     "quantity": 8,
+     "tag": "ENCHANTED_COOKED_SALMON"
+    }
+   ]
+  ],
+  "products": [
+   {
+    "itemName": "Raw Salmon",
+    "perTime": 1,
+    "npcPrice": 10,
+    "exp": 0.7,
+    "expType": "Fishing",
+    "tag": "RAW_FISH:1"
+   }
+  ]
+ },
+ {
+  "name": "Pufferfish Minion",
+  "tierDelay": [
+   38,
+   38,
+   34,
+   34,
+   30,
+   30,
+   26,
+   26,
+   22,
+   22,
+   18
+  ],
+  "storage": [
+   64,
+   192,
+   192,
+   384,
+   384,
+   576,
+   576,
+   768,
+   768,
+   960,
+   960
+  ],
+  "type": "Fishing",
+  "upgrade": [
+   [
+    {
+     "itemName": "Pufferfish",
+     "quantity": 64,
+     "tag": "RAW_FISH:3"
+    },
+    {
+     "itemName": "Fishing Rod",
+     "quantity": 1,
+     "tag": "FISHING_ROD"
+    }
+   ],
+   [
+    {
+     "itemName": "Pufferfish",
+     "quantity": 128,
+     "tag": "RAW_FISH:3"
+    }
+   ],
+   [
+    {
+     "itemName": "Pufferfish",
+     "quantity": 256,
+     "tag": "RAW_FISH:3"
+    }
+   ],
+   [
+    {
+     "itemName": "Pufferfish",
+     "quantity": 512,
+     "tag": "RAW_FISH:3"
+    }
+   ],
+   [
+    {
+     "itemName": "Enchanted Pufferfish",
+     "quantity": 8,
+     "tag": "ENCHANTED_PUFFERFISH"
+    }
+   ],
+   [
+    {
+     "itemName": "Enchanted Pufferfish",
+     "quantity": 32,
+     "tag": "ENCHANTED_PUFFERFISH"
+    }
+   ],
+   [
+    {
+     "itemName": "Enchanted Pufferfish",
+     "quantity": 64,
+     "tag": "ENCHANTED_PUFFERFISH"
+    }
+   ],
+   [
+    {
+     "itemName": "Enchanted Pufferfish",
+     "quantity": 128,
+     "tag": "ENCHANTED_PUFFERFISH"
+    }
+   ],
+   [
+    {
+     "itemName": "Enchanted Pufferfish",
+     "quantity": 256,
+     "tag": "ENCHANTED_PUFFERFISH"
+    }
+   ],
+   [
+    {
+     "itemName": "Enchanted Pufferfish",
+     "quantity": 512,
+     "tag": "ENCHANTED_PUFFERFISH"
+    }
+   ],
+   [
+    {
+     "itemName": "Enchanted Cooked Pufferfish",
+     "quantity": 8,
+     "tag": "ENCHANTED_COOKED_PUFFERFISH"
+    }
+   ]
+  ],
+  "products": [
+   {
+    "itemName": "Pufferfish",
+    "perTime": 1,
+    "npcPrice": 15,
+    "exp": 1,
+    "expType": "Fishing",
+    "tag": "RAW_FISH:3"
+   }
+  ]
+ },
+ {
+  "name": "Tropical Fish Minion",
+  "tierDelay": [
+   38,
+   38,
+   34,
+   34,
+   30,
+   30,
+   26,
+   26,
+   22,
+   22,
+   18
+  ],
+  "storage": [
+   64,
+   192,
+   192,
+   384,
+   384,
+   576,
+   576,
+   768,
+   768,
+   960,
+   960
+  ],
+  "type": "Fishing",
+  "upgrade": [
+   [
+    {
+     "itemName": "Tropical Fish",
+     "quantity": 64,
+     "tag": "RAW_FISH:2"
+    },
+    {
+     "itemName": "Fishing Rod",
+     "quantity": 1,
+     "tag": "FISHING_ROD"
+    }
+   ],
+   [
+    {
+     "itemName": "Tropical Fish",
+     "quantity": 128,
+     "tag": "RAW_FISH:2"
+    }
+   ],
+   [
+    {
+     "itemName": "Tropical Fish",
+     "quantity": 256,
+     "tag": "RAW_FISH:2"
+    }
+   ],
+   [
+    {
+     "itemName": "Tropical Fish",
+     "quantity": 512,
+     "tag": "RAW_FISH:2"
+    }
+   ],
+   [
+    {
+     "itemName": "Enchanted Tropical Fish",
+     "quantity": 8,
+     "tag": "ENCHANTED_CLOWNFISH"
+    }
+   ],
+   [
+    {
+     "itemName": "Enchanted Tropical Fish",
+     "quantity": 32,
+     "tag": "ENCHANTED_CLOWNFISH"
+    }
+   ],
+   [
+    {
+     "itemName": "Enchanted Tropical Fish",
+     "quantity": 64,
+     "tag": "ENCHANTED_CLOWNFISH"
+    }
+   ],
+   [
+    {
+     "itemName": "Enchanted Tropical Fish",
+     "quantity": 128,
+     "tag": "ENCHANTED_CLOWNFISH"
+    }
+   ],
+   [
+    {
+     "itemName": "Enchanted Tropical Fish",
+     "quantity": 256,
+     "tag": "ENCHANTED_CLOWNFISH"
+    }
+   ],
+   [
+    {
+     "itemName": "Enchanted Tropical Fish",
+     "quantity": 512,
+     "tag": "ENCHANTED_CLOWNFISH"
+    }
+   ],
+   [
+    {
+     "itemName": "Enchanted Cooked Tropical Fish",
+     "quantity": 8,
+     "tag": "ENCHANTED_COOKED_TROPICAL_FISH"
+    }
+   ]
+  ],
+  "products": [
+   {
+    "itemName": "Tropical Fish",
+    "perTime": 1,
+    "npcPrice": 20,
+    "exp": 2,
+    "expType": "Fishing",
+    "tag": "RAW_FISH:2"
+   }
+  ]
+ },
+ {
+  "name": "Squid Minion",
+  "tierDelay": [
+   38,
+   38,
+   34,
+   34,
+   30,
+   30,
+   26,
+   26,
+   22,
+   22,
+   18
+  ],
+  "storage": [
+   64,
+   192,
+   192,
+   384,
+   384,
+   576,
+   576,
+   768,
+   768,
+   960,
+   960
+  ],
+  "type": "Fishing",
+  "upgrade": [
+   [
+    {
+     "itemName": "Ink Sac",
+     "quantity": 64,
+     "tag": "INK_SACK"
+    },
+    {
+     "itemName": "Fishing Rod",
+     "quantity": 1,
+     "tag": "FISHING_ROD"
+    }
+   ],
+   [
+    {
+     "itemName": "Ink Sac",
+     "quantity": 128,
+     "tag": "INK_SACK"
+    }
+   ],
+   [
+    {
+     "itemName": "Ink Sac",
+     "quantity": 256,
+     "tag": "INK_SACK"
+    }
+   ],
+   [
+    {
+     "itemName": "Ink Sac",
+     "quantity": 512,
+     "tag": "INK_SACK"
+    }
+   ],
+   [
+    {
+     "itemName": "Enchanted Ink Sac",
+     "quantity": 8,
+     "tag": "ENCHANTED_INK_SACK"
+    }
+   ],
+   [
+    {
+     "itemName": "Enchanted Ink Sac",
+     "quantity": 32,
+     "tag": "ENCHANTED_INK_SACK"
+    }
+   ],
+   [
+    {
+     "itemName": "Enchanted Ink Sac",
+     "quantity": 64,
+     "tag": "ENCHANTED_INK_SACK"
+    }
+   ],
+   [
+    {
+     "itemName": "Enchanted Ink Sac",
+     "quantity": 128,
+     "tag": "ENCHANTED_INK_SACK"
+    }
+   ],
+   [
+    {
+     "itemName": "Enchanted Ink Sac",
+     "quantity": 256,
+     "tag": "ENCHANTED_INK_SACK"
+    }
+   ],
+   [
+    {
+     "itemName": "Enchanted Ink Sac",
+     "quantity": 512,
+     "tag": "ENCHANTED_INK_SACK"
+    }
+   ],
+   [
+    {
+     "itemName": "Enchanted Ink Puddle",
+     "quantity": 8,
+     "tag": "ENCHANTED_INK_PUDDLE"
+    }
+   ]
+  ],
+  "products": [
+   {
+    "itemName": "Ink Sac",
+    "perTime": 1,
+    "npcPrice": 10,
     "exp": null,
     "expType": null,
-    "tag": "DOUBLE_PLANT"
+    "tag": "INK_SACK"
+   }
+  ]
+ },
+ {
+  "name": "Sponge Minion",
+  "tierDelay": [
+   75,
+   75,
+   67,
+   67,
+   59,
+   59,
+   51,
+   51,
+   43,
+   43,
+   35
+  ],
+  "storage": [
+   64,
+   192,
+   192,
+   384,
+   384,
+   576,
+   576,
+   768,
+   768,
+   960,
+   960
+  ],
+  "type": "Fishing",
+  "upgrade": [
+   [
+    {
+     "itemName": "Sponge",
+     "quantity": 64,
+     "tag": "SPONGE"
+    },
+    {
+     "itemName": "Fishing Rod",
+     "quantity": 1,
+     "tag": "FISHING_ROD"
+    }
+   ],
+   [
+    {
+     "itemName": "Sponge",
+     "quantity": 128,
+     "tag": "SPONGE"
+    }
+   ],
+   [
+    {
+     "itemName": "Sponge",
+     "quantity": 256,
+     "tag": "SPONGE"
+    }
+   ],
+   [
+    {
+     "itemName": "Sponge",
+     "quantity": 512,
+     "tag": "SPONGE"
+    }
+   ],
+   [
+    {
+     "itemName": "Enchanted Sponge",
+     "quantity": 8,
+     "tag": "ENCHANTED_SPONGE"
+    }
+   ],
+   [
+    {
+     "itemName": "Enchanted Sponge",
+     "quantity": 32,
+     "tag": "ENCHANTED_SPONGE"
+    }
+   ],
+   [
+    {
+     "itemName": "Enchanted Sponge",
+     "quantity": 64,
+     "tag": "ENCHANTED_SPONGE"
+    }
+   ],
+   [
+    {
+     "itemName": "Enchanted Sponge",
+     "quantity": 128,
+     "tag": "ENCHANTED_SPONGE"
+    }
+   ],
+   [
+    {
+     "itemName": "Enchanted Sponge",
+     "quantity": 256,
+     "tag": "ENCHANTED_SPONGE"
+    }
+   ],
+   [
+    {
+     "itemName": "Enchanted Sponge",
+     "quantity": 512,
+     "tag": "ENCHANTED_SPONGE"
+    }
+   ],
+   [
+    {
+     "itemName": "Enchanted Wet Sponge",
+     "quantity": 8,
+     "tag": "ENCHANTED_WET_SPONGE"
+    }
+   ]
+  ],
+  "products": [
+   {
+    "itemName": "Sponge",
+    "perTime": 1,
+    "npcPrice": 20,
+    "exp": 0.5,
+    "expType": "Fishing",
+    "tag": "SPONGE"
+   }
+  ]
+ },
+ {
+  "name": "Copper Minion",
+  "tierDelay": [
+   17,
+   17,
+   15,
+   15,
+   14,
+   14,
+   12,
+   12,
+   10,
+   10,
+   8,
+   7
+  ],
+  "storage": [
+   64,
+   192,
+   192,
+   384,
+   384,
+   576,
+   576,
+   768,
+   768,
+   960,
+   960,
+   960
+  ],
+  "type": "Mining",
+  "upgrade": [
+   [
+    {
+     "itemName": "Copper Ingot",
+     "quantity": 80,
+     "tag": "COPPER_INGOT"
+    },
+    {
+     "itemName": "Wooden Pickaxe",
+     "quantity": 1,
+     "tag": "WOOD_PICKAXE"
+    }
+   ],
+   [
+    {
+     "itemName": "Copper Ingot",
+     "quantity": 160,
+     "tag": "COPPER_INGOT"
+    }
+   ],
+   [
+    {
+     "itemName": "Copper Ingot",
+     "quantity": 320,
+     "tag": "COPPER_INGOT"
+    }
+   ],
+   [
+    {
+     "itemName": "Copper Ingot",
+     "quantity": 512,
+     "tag": "COPPER_INGOT"
+    }
+   ],
+   [
+    {
+     "itemName": "Enchanted Copper Ingot",
+     "quantity": 8,
+     "tag": "ENCHANTED_COPPER_INGOT"
+    }
+   ],
+   [
+    {
+     "itemName": "Enchanted Copper Ingot",
+     "quantity": 24,
+     "tag": "ENCHANTED_COPPER_INGOT"
+    }
+   ],
+   [
+    {
+     "itemName": "Enchanted Copper Ingot",
+     "quantity": 64,
+     "tag": "ENCHANTED_COPPER_INGOT"
+    }
+   ],
+   [
+    {
+     "itemName": "Enchanted Copper Ingot",
+     "quantity": 128,
+     "tag": "ENCHANTED_COPPER_INGOT"
+    }
+   ],
+   [
+    {
+     "itemName": "Enchanted Copper Ingot",
+     "quantity": 256,
+     "tag": "ENCHANTED_COPPER_INGOT"
+    }
+   ],
+   [
+    {
+     "itemName": "Enchanted Copper Ingot",
+     "quantity": 512,
+     "tag": "ENCHANTED_COPPER_INGOT"
+    }
+   ],
+   [
+    {
+     "itemName": "Enchanted Copper Block",
+     "quantity": 8,
+     "tag": "ENCHANTED_COPPER_BLOCK"
+    }
+   ],
+   [
+    {
+     "itemName": "Enchanted Copper Block",
+     "quantity": 16,
+     "tag": "ENCHANTED_COPPER_BLOCK"
+    },
+    {
+     "itemName": "Coins",
+     "quantity": 2000000,
+     "tag": ""
+    }
+   ]
+  ],
+  "products": [
+   {
+    "itemName": "Copper Ingot",
+    "perTime": 1,
+    "npcPrice": 0.5,
+    "exp": null,
+    "expType": null,
+    "tag": "COPPER_INGOT"
    }
   ]
  }
