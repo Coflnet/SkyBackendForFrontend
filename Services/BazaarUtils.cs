@@ -36,18 +36,12 @@ public class BazaarUtils
                 enchantTag = enchantTag.Substring(0, enchantTag.Length - numberMatch.Value.Length);
             }
 
-            var enchantName = enchantTag.ToLowerInvariant().Replace("_", " ");
+            var enchantName = NBT.GetEnchantmentDisplayName(enchantTag).ToLowerInvariant();
             name = number == null
                 ? enchantName
                 : $"{enchantName} {Roman.To(int.Parse(number))}";
 
-            name = name
-                .Replace("reiterate", "duplex")
-                .Replace("syphon", "drain")
-                .Replace("bobbin time", "bobbin' time")
-                .Replace("turbo ", "turbo-")
-                .Replace("magmarizer", "pyroclasm")
-                .Replace("pristine", "prismatic"); // renamed enchantment
+            name = name.Replace("turbo ", "turbo-");
 
             name = Regex.Replace(name, @"(^|[\s-])[a-z]", m => m.Value.ToUpperInvariant());
         }

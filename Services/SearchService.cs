@@ -379,11 +379,8 @@ namespace Coflnet.Sky.Commands.Shared
             {
                 foreach (var item in Enum.GetValues(typeof(Enchantment.EnchantmentType)).Cast<Enchantment.EnchantmentType>())
                 {
-                    var name = item.ToString().Replace('_', ' ');
-                    if (item != Enchantment.EnchantmentType.ultimate_wise)
-                        name = name.Replace("ultimate ", "");
-                    var formattedName = System.Threading.Thread.CurrentThread.CurrentCulture.TextInfo.ToTitleCase(name.ToLower());
-                    Enchantments[formattedName] = item;
+                    if (item != Enchantment.EnchantmentType.looting)
+                        Enchantments[NBT.GetEnchantmentDisplayName(item.ToString())] = item;
                 }
             }
             var matchingEnchants = Enchantments.Keys.Where(name => name.ToLower().StartsWith(lastSpace > 1 ? search.Substring(0, lastSpace) : search));
@@ -432,6 +429,7 @@ namespace Coflnet.Sky.Commands.Shared
             // remove special search indicators
             search = ReplaceStart(search, "player");
             search = ReplaceStart(search, "item");
+            var enchantTag = NBT.GetEnchantTagCandidate(search);
             var orderedResult = result.Where(r => r.Name != null)
                             .Select(r =>
                             {
@@ -450,7 +448,8 @@ namespace Coflnet.Sky.Commands.Shared
                                     r
                                 };
                             })
-                            .OrderBy(r => r.rating)
+                            .OrderByDescending(r => enchantTag != null && r.r.Id == enchantTag)
+                            .ThenBy(r => r.rating)
                         .ToList()
                         .Select(r =>
                         {

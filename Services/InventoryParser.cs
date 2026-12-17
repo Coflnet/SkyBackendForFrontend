@@ -194,7 +194,7 @@ public class InventoryParser
 
     private static Enchantment.EnchantmentType ParseEnchant(string key)
     {
-        return Enum.Parse<Enchantment.EnchantmentType>(NBT.RenameEnchant(key), true);
+        return Enum.Parse<Enchantment.EnchantmentType>(NBT.RenameNbtEnchant(key), true);
     }
 
     private static void FixItemTag(SaveAuction auction)

@@ -240,6 +240,7 @@ public class CraftCostWeightDetailedFlipFilter : NumberDetailedFlipFilter
     "life_steal",
     "lifeline",
     "looting",
+    "looting_new",
     "luck",
     "lure",
     "magic_find",

@@ -14,6 +14,13 @@ public class BazaarUtilsTests
         Assert.That(BazaarUtils.RecipeCommand(tag, name), Is.EqualTo(expected));
     }
 
+    [TestCase("ENCHANTMENT_LOOTING_NEW_6", "Looting VI")]
+    [TestCase("ENCHANTMENT_LOOTING_NEW_7", "Looting VII")]
+    public void LootingBooksUseTheMenuName(string tag, string expected)
+    {
+        Assert.That(BazaarUtils.GetSearchValue(tag, "Enchanted Book"), Is.EqualTo(expected));
+    }
+
     [Test]
     public void EnchantmentBookTagIsConvertedToFullEnchantmentName()
     {
