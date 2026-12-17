@@ -6,6 +6,17 @@ namespace Coflnet.Sky.Commands.Shared;
 
 public class BazaarUtils
 {
+    /// <summary>
+    /// Builds the /recipe command for an item. Hypixel's recipe search does not match enchantment
+    /// names with a level ("Bobbin' Time III"), so the trailing roman numeral is dropped for those.
+    /// </summary>
+    public static string RecipeCommand(string tag, string name)
+    {
+        if (tag != null && tag.StartsWith("ENCHANTMENT_", StringComparison.Ordinal))
+            name = Regex.Replace(name, @"\s+[IVX]+$", "");
+        return $"/recipe {name}";
+    }
+
     public static string GetSearchValue(string tag, string name)
     {
         if ((string.IsNullOrWhiteSpace(name) || string.Equals(name, tag, StringComparison.Ordinal))

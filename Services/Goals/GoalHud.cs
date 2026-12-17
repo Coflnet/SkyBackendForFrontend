@@ -269,7 +269,7 @@ public static class GoalHud
                     Hover = hoverPrefix + "Buy from an NPC"
                 };
             case StepKind.Craft:
-                return new ChatPartDto { Text = $"§aCraft {name}: click to open /recipe", Hover = "Click to open the recipe", OnClick = $"/recipe {name}" };
+                return new ChatPartDto { Text = $"§aCraft {name}: click to open /recipe", Hover = "Click to open the recipe", OnClick = BazaarUtils.RecipeCommand(step.ItemTag, name) };
             case StepKind.Forge:
                 return new ChatPartDto { Text = $"§aForge {name}", Hover = "Click to warp to the forge", OnClick = "/warp forge" };
             default:
