@@ -36,7 +36,10 @@ namespace Coflnet.Sky.Commands.Shared
         {
             try
             {
-                var client = GoogleJsonWebSignature.ValidateAsync(token);
+                var client = GoogleJsonWebSignature.ValidateAsync(token, new GoogleJsonWebSignature.ValidationSettings
+                {
+                    Audience = ["570302890760-nlkgd99b71q4d61am4lpqdhen1penddt.apps.googleusercontent.com"]
+                });
                 client.Wait();
                 var tokenData = client.Result;
                 Console.WriteLine("google user: " + tokenData.Name);
