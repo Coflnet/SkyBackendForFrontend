@@ -102,6 +102,33 @@ namespace Coflnet.Sky.Commands.Shared
             };
         }
 
+        [TestCase(LowPricedAuction.FinderType.CraftCost, false, 493_637_569)]
+        [TestCase(LowPricedAuction.FinderType.CraftCost, true, 538_900_000)]
+        [TestCase(LowPricedAuction.FinderType.SNIPER, false, 538_900_000)]
+        public void DisplayedProfitUsesAuctionFeesOnSelectedPrice(LowPricedAuction.FinderType finder, bool useLbin, long expectedPrice)
+        {
+            flipA.Finder = finder;
+            flipA.Auction.StartingBid = 470_000_000;
+            flipA.MedianPrice = 493_637_569;
+            flipA.LowestBin = 538_900_000;
+            settings.BasedOnLBin = useLbin;
+
+            settings.GetPrice(flipA, out var price, out var profit);
+
+            price.Should().Be(expectedPrice);
+            profit.Should().Be(FlipInstance.ProfitAfterFees(expectedPrice, flipA.LastKnownCost));
+        }
+
+        [Test]
+        public void DisplayedProfitKeepsBazaarFees()
+        {
+            flipA.Finder = LowPricedAuction.FinderType.Bazaar;
+            flipA.MedianPrice = 100_000_000;
+            flipA.Auction.StartingBid = 95_000_000;
+            settings.GetPrice(flipA, out _, out var profit);
+            profit.Should().Be(3_000_000);
+        }
+
         private static void CreateLookup(FlipInstance flip)
         {
             flip.Auction.NBTLookup = new[] { new NBTLookup(1, 2) };
