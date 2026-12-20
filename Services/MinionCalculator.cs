@@ -232,7 +232,7 @@ public class MinionCalculator
                 return outlook;
             // An ingredient with no bazaar listing -- a wooden pickaxe from an npc shop, say -- makes the
             // cost a floor rather than a blocker. Skipping the minion over one would hide almost all of them.
-            if (outlook.Reachable && outlook.SetupCost + query.UpgradeCost <= query.Budget)
+            if (outlook.Reachable && outlook.SetupCost <= query.Budget)
                 return outlook;
         }
         return null;
@@ -257,7 +257,8 @@ public class MinionCalculator
 
     /// <summary>Value the compactor actually installed, including any raw or intermediate items left at collection.</summary>
     public MinionOutlook EvaluateSetup(MinionService.Minion minion, int tier, MinionQuery query,
-        IReadOnlyDictionary<string, MinionCompaction> installed)
+        IReadOnlyDictionary<string, MinionCompaction> installed, double fuelSeconds = double.PositiveInfinity,
+        IReadOnlyDictionary<string, double> unfueledPerSecond = null)
     {
         if (tier < 1 || tier > minion.TierDelay.Count || tier > minion.Storage.Count)
             return null;
@@ -267,61 +268,62 @@ public class MinionCalculator
         var harvestSeconds = interval * ActionsPerHarvest;
         var capacity = minion.Storage[tier - 1];
 
-        double reserved = 0;
-        MinionCompaction Step(string tag)
+        // A raw stack for every drop must fit alongside the other batches and their outputs.
+        // Fall back to the first step before giving up compaction in a small inventory.
+        var products = minion.Products.Where(p => p.Tag != null && p.PerTime > 0).ToArray();
+        var steps = products.Select(p => installed?.GetValueOrDefault(p.Tag)).ToArray();
+        static int Reserve(MinionCompaction step)
         {
-            var step = installed?.GetValueOrDefault(tag);
-            // The minion must hold a full first batch alongside any accumulated intermediate stacks.
-            while (step != null)
+            if (step == null || step.Amount < 64)
+                return 0;
+            if (step.Previous is not { } first)
+                return (step.Amount + 63) / 64;
+            return (first.Amount + 63) / 64 + (step.Amount / first.Amount + 63) / 64;
+        }
+        var reserved = steps.Sum(Reserve);
+        if (reserved + products.Length > capacity / 64)
+        {
+            for (var i = 0; i < steps.Length; i++)
+                steps[i] = steps[i]?.Previous ?? steps[i];
+            reserved = steps.Sum(Reserve);
+            if (reserved + products.Length > capacity / 64)
             {
-                var required = step.Previous is { } first
-                    ? Math.Ceiling(first.Amount / 64d) * 64 + step.Amount / first.Amount - 1
-                    : step.Amount;
-                // Large batches require at least one more slot for the output of earlier batches.
-                var reserve = required < 64 ? 0 : Math.Ceiling(required / 64d) * 64;
-                if (capacity >= required && capacity > reserve)
-                {
-                    reserved = Math.Max(reserved, reserve);
-                    return step;
-                }
-                step = step.Previous;
+                Array.Clear(steps);
+                reserved = 0;
             }
-            return null;
         }
 
-        // Storage counts the items as they are stored, so a compactor stretches it by the compaction
-        // ratio. That is the whole reason a compacted minion can be left alone for days.
-        double storedPerHarvest = 0;
-        foreach (var product in minion.Products)
+        // Fuel burns first. Cooldown drops can have a different share of storage after it expires.
+        var space = capacity - reserved * 64;
+        double activeRate = 0, expiredRate = 0;
+        for (var i = 0; i < products.Length; i++)
         {
-            if (product.Tag == null)
-                continue;
-            var perHarvest = product.PerTime * query.OutputMultiplier;
-            storedPerHarvest += Step(product.Tag) is { } step
-                ? perHarvest / step.Amount
-                : perHarvest;
+            var product = products[i];
+            var rate = product.PerTime * query.OutputMultiplier / harvestSeconds;
+            var ratio = steps[i]?.Amount ?? 1;
+            activeRate += rate / ratio;
+            expiredRate += (unfueledPerSecond?[product.Tag] ?? rate) / ratio;
         }
-        if (storedPerHarvest <= 0)
+        if (activeRate <= 0)
             return null;
 
-        var secondsToFill = (capacity - reserved) / storedPerHarvest * harvestSeconds;
+        var secondsToFill = space / activeRate;
+        if (secondsToFill > fuelSeconds)
+            secondsToFill = fuelSeconds + (space - activeRate * fuelSeconds) / expiredRate;
         var collectedSeconds = Math.Min(query.OfflineSeconds, secondsToFill);
-        // A hopper keeps a full minion working by shipping the overflow off at a fraction of npc value.
-        var overflowSeconds = query.HopperNpcShare.HasValue
-            ? Math.Max(0, query.OfflineSeconds - secondsToFill)
-            : 0;
 
         double coinsPerCycle = 0;
         double experiencePerCycle = 0;
-        foreach (var product in minion.Products)
+        for (var i = 0; i < products.Length; i++)
         {
-            if (product.Tag == null)
-                continue;
-            var perSecond = product.PerTime * query.OutputMultiplier / harvestSeconds;
-            var collected = perSecond * collectedSeconds;
+            var product = products[i];
+            var rate = product.PerTime * query.OutputMultiplier / harvestSeconds;
+            double AmountAt(double seconds) => rate * Math.Min(seconds, fuelSeconds)
+                + (unfueledPerSecond?[product.Tag] ?? rate) * Math.Max(0, seconds - fuelSeconds);
+            var collected = AmountAt(collectedSeconds);
 
             var remaining = collected;
-            for (var step = Step(product.Tag); step != null; step = step.Previous)
+            for (var step = steps[i]; step != null; step = step.Previous)
             {
                 var count = Math.Floor(remaining / step.Amount);
                 coinsPerCycle += count * UnitProceeds(step.Tag, product.NpcPrice * step.Amount, query.Sell);
@@ -334,8 +336,8 @@ public class MinionCalculator
             if (experiencePerItem.TryGetValue(product.Tag, out var perItem))
                 experiencePerCycle += collected * perItem * query.ExperienceMultiplier;
 
-            if (overflowSeconds > 0)
-                coinsPerCycle += perSecond * overflowSeconds * UnitProceeds(product.Tag, product.NpcPrice, MinionSellMode.Npc) * query.HopperNpcShare.Value;
+            if (query.HopperNpcShare is { } share && collectedSeconds < query.OfflineSeconds)
+                coinsPerCycle += (AmountAt(query.OfflineSeconds) - collected) * UnitProceeds(product.Tag, product.NpcPrice, MinionSellMode.Npc) * share;
         }
 
         var cycles = SecondsPerDay / query.OfflineSeconds;
@@ -351,7 +353,7 @@ public class MinionCalculator
             coinsPerDay,
             experiencePerDay,
             setupCost + query.UpgradeCost,
-            installed != null,
+            steps.Any(step => step != null),
             secondsToFill < query.OfflineSeconds,
             secondsToFill,
             missing,
@@ -400,6 +402,7 @@ public class MinionCalculator
                     cost += ingredient.Quanity;
                     continue;
                 }
+                var requirement = $"{ingredient.Quanity:0.##}x {ingredient.Name}";
                 if (ingredient.Tag != null && prices.TryGetValue(ingredient.Tag, out var price))
                 {
                     var side = mode == MinionBuyMode.InstaBuy ? price.InstaBuy : price.InstaSell;
@@ -412,8 +415,10 @@ public class MinionCalculator
                         continue;
                     }
                 }
-                var requirement = $"{ingredient.Quanity:0.##}x {ingredient.Name}";
-                if (NonMarketRequirements.Contains(ingredient.Name))
+                // A missing book or ask cannot fund a purchase. Basic tools have no Bazaar listing.
+                if (NonMarketRequirements.Contains(ingredient.Name)
+                    || mode == MinionBuyMode.InstaBuy && ingredient.Tag is not (null or "" or "WOOD_PICKAXE" or "WOOD_AXE"
+                        or "WOOD_SPADE" or "WOOD_HOE" or "WOOD_SWORD" or "FISHING_ROD"))
                     missing.Add(requirement);
                 else
                     unpriced.Add(requirement);

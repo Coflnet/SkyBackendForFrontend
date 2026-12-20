@@ -173,8 +173,9 @@ public class MinionCalculatorTests
 
         var (cost, missing, unpriced) = calculator.SetupCost(Cobblestone(), 1, MinionBuyMode.InstaBuy);
         cost.Should().Be(0);
-        missing.Should().BeEmpty();
-        unpriced.Should().Equal("80x Cobblestone");
+        missing.Should().Equal("80x Cobblestone");
+        unpriced.Should().BeEmpty();
+        calculator.Best(Cobblestone(), new MinionQuery { Budget = 1 }).Should().BeNull();
         calculator.SetupCost(Cobblestone(), 1, MinionBuyMode.BuyOrder).Cost.Should().Be(80);
     }
 
@@ -248,6 +249,7 @@ public class MinionCalculatorTests
 
         calculator.Best(minion, new MinionQuery { Budget = 10_000 }).Tier.Should().Be(4);
         calculator.Best(minion, new MinionQuery { Budget = 2_500 }).Tier.Should().Be(3);
+        calculator.Best(minion, new MinionQuery { Budget = 2_500, UpgradeCost = 100 }).Tier.Should().Be(3);
         calculator.Best(minion, new MinionQuery { Budget = 800 }).Tier.Should().Be(1);
         calculator.Best(minion, new MinionQuery { Budget = 10 }).Should().BeNull();
     }
@@ -393,6 +395,42 @@ public class MinionCalculatorTests
         steps["BLAZE_POWDER"].Should().Be(new MinionCompaction("ENCHANTED_BLAZE_ROD", 160 * 160, new("ENCHANTED_BLAZE_POWDER", 160)));
         steps["COBBLESTONE"].Should().Be(new MinionCompaction("ENCHANTED_COBBLESTONE", 160));
         steps.Should().NotContainKey("ENCHANTED_IRON", "a multi-ingredient craft is not compaction");
+    }
+
+    [Test]
+    public void APartialRecipeWithNoOffersCannotBuyHigherTiers()
+    {
+        var calculator = new MinionCalculator(Prices(("COBBLESTONE", 1, 1), ("ENCHANTED_COBBLESTONE", 0, 100)));
+        var cobble = new MinionService().MinionData["Cobblestone Minion"];
+        calculator.Best(cobble, new MinionQuery { Budget = 1072 }).Tier.Should().Be(4);
+        var partial = new MinionCalculator(Prices(("COBBLESTONE", 1, 1)));
+        partial.Best(cobble, new MinionQuery { Budget = 1072 }).Tier.Should().Be(4);
+    }
+
+    [Test]
+    public void EmptyAndAbsentQuotesBothUseMerchantProceeds()
+    {
+        var service = new MinionService();
+        var absent = service.GetCurrentEffects(new()).Single(m => m.name == "Cobblestone Minion");
+        var empty = service.GetCurrentEffects(new() { ["COBBLESTONE"] = 0 }).Single(m => m.name == absent.name);
+        empty.profitPerDay.Should().Be(absent.nbcSellPerDay).And.BePositive();
+        absent.profitPerDay.Should().Be(empty.profitPerDay);
+    }
+
+    [Test]
+    public void ChickenAndEggBatchesMustFitTogether()
+    {
+        var steps = new Dictionary<string, MinionCompaction>
+        {
+            ["RAW_CHICKEN"] = new("ENCHANTED_RAW_CHICKEN", 160),
+            ["FEATHER"] = new("ENCHANTED_FEATHER", 160),
+            ["EGG"] = new("ENCHANTED_EGG", 144)
+        };
+        var chicken = new MinionService().MinionData["Chicken Minion"];
+        chicken = chicken with { Products = [.. chicken.Products, Product("EGG", 1)] };
+        var outlook = new MinionCalculator(Prices()).EvaluateSetup(chicken, 2, new(), steps);
+        outlook.Compacted.Should().BeFalse();
+        outlook.SecondsToFill.Should().BeApproximately(320 * 52d / 3, 0.01);
     }
 
     [Test]

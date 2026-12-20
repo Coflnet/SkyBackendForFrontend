@@ -36,7 +36,7 @@ public class MinionService
             {
                 if (product.Tag == null)
                     continue; // Skip if tag is not set
-                profitPerAction += itemPrices.GetValueOrDefault(product.Tag, product.NpcPrice) * product.PerTime;
+                profitPerAction += (itemPrices.TryGetValue(product.Tag, out var quote) && quote > 0 ? quote : product.NpcPrice) * product.PerTime;
                 npcProfitPerAction += product.NpcPrice * product.PerTime;
             }
             var costForTopTier = minion.Upgrade.Sum(x => x.Sum(y => y?.Tag != null && itemPrices.TryGetValue(y.Tag, out var price) ? price * y.Quanity : 0));
