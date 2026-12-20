@@ -405,6 +405,7 @@ public class MinionCalculatorTests
         calculator.Best(cobble, new MinionQuery { Budget = 1072 }).Tier.Should().Be(4);
         var partial = new MinionCalculator(Prices(("COBBLESTONE", 1, 1)));
         partial.Best(cobble, new MinionQuery { Budget = 1072 }).Tier.Should().Be(4);
+        partial.Best(cobble, new MinionQuery { Budget = 1072, Buy = MinionBuyMode.BuyOrder }).Tier.Should().Be(4);
     }
 
     [Test]
@@ -415,6 +416,14 @@ public class MinionCalculatorTests
         var empty = service.GetCurrentEffects(new() { ["COBBLESTONE"] = 0 }).Single(m => m.name == absent.name);
         empty.profitPerDay.Should().Be(absent.nbcSellPerDay).And.BePositive();
         absent.profitPerDay.Should().Be(empty.profitPerDay);
+    }
+
+    [Test]
+    public void RareGiftDoesNotPreventTheMainProductFromCompacting()
+    {
+        var minion = Cobblestone() with { Storage = [256], Products = [Product("COBBLESTONE", 1), Product("RED_GIFT", 0.000045)] };
+        var steps = new Dictionary<string, MinionCompaction> { ["COBBLESTONE"] = new("ENCHANTED_COBBLESTONE", 160) };
+        new MinionCalculator(Prices()).EvaluateSetup(minion, 1, new(), steps).Compacted.Should().BeTrue();
     }
 
     [Test]

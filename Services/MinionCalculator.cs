@@ -280,13 +280,15 @@ public class MinionCalculator
                 return (step.Amount + 63) / 64;
             return (first.Amount + 63) / 64 + (step.Amount / first.Amount + 63) / 64;
         }
+        // Match collection reminders: rare drops add to the rate without preallocating a stack.
+        var stacks = Math.Max(1, products.Count(p => p.PerTime >= 0.001));
         var reserved = steps.Sum(Reserve);
-        if (reserved + products.Length > capacity / 64)
+        if (reserved + stacks > capacity / 64)
         {
             for (var i = 0; i < steps.Length; i++)
                 steps[i] = steps[i]?.Previous ?? steps[i];
             reserved = steps.Sum(Reserve);
-            if (reserved + products.Length > capacity / 64)
+            if (reserved + stacks > capacity / 64)
             {
                 Array.Clear(steps);
                 reserved = 0;
@@ -415,9 +417,9 @@ public class MinionCalculator
                         continue;
                     }
                 }
-                // A missing book or ask cannot fund a purchase. Basic tools have no Bazaar listing.
+                // Without a price on either permitted side, the purchase cannot be budgeted. Basic tools have no Bazaar listing.
                 if (NonMarketRequirements.Contains(ingredient.Name)
-                    || mode == MinionBuyMode.InstaBuy && ingredient.Tag is not (null or "" or "WOOD_PICKAXE" or "WOOD_AXE"
+                    || ingredient.Tag is not (null or "" or "WOOD_PICKAXE" or "WOOD_AXE"
                         or "WOOD_SPADE" or "WOOD_HOE" or "WOOD_SWORD" or "FISHING_ROD"))
                     missing.Add(requirement);
                 else
