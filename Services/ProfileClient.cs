@@ -1,10 +1,12 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using System.Threading.Tasks;
 using Coflnet.Sky.Crafts.Client.Model;
 using Microsoft.Extensions.Configuration;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Serialization;
 using RestSharp;
 
 namespace Coflnet.Sky.Commands.Shared;
@@ -24,6 +26,8 @@ public interface IProfileClient
 
 public class ProfileClient : IProfileClient
 {
+    private static readonly JsonSerializerSettings ProfileJsonSettings = new() { ContractResolver = new ProfileContractResolver() };
+
     private RestClient profileClient = null;
     private PlayerState.Client.Api.IPlayerStateApi playerStateApi;
     private ICollectionNameResolver collectionNames;
@@ -145,9 +149,22 @@ public class ProfileClient : IProfileClient
 
     public async Task<Api.Client.Model.Member> GetProfile(string playerId, string profile, DateTime maxAge)
     {
-        var museumJson = await profileClient.ExecuteAsync(new RestRequest($"/api/profile/{playerId}/{profile}?maxAge={maxAge:yyyy-MM-ddTHH:mm:ssZ}"));
-        var profiles = JsonConvert.DeserializeObject<Api.Client.Model.Member>(museumJson.Content);
-        return profiles;
+        var response = await profileClient.ExecuteAsync(new RestRequest($"/api/profile/{playerId}/{profile}?maxAge={maxAge:yyyy-MM-ddTHH:mm:ssZ}"));
+        return DeserializeProfile(response.Content);
+    }
+
+    internal static Api.Client.Model.Member DeserializeProfile(string json) => JsonConvert.DeserializeObject<Api.Client.Model.Member>(json, ProfileJsonSettings);
+
+    private sealed class ProfileContractResolver : DefaultContractResolver
+    {
+        protected override JsonProperty CreateProperty(MemberInfo member, MemberSerialization memberSerialization)
+        {
+            var property = base.CreateProperty(member, memberSerialization);
+            // Profile responses may omit fields that the generated client marks as required.
+            if (property.Required == Required.AllowNull)
+                property.Required = Required.Default;
+            return property;
+        }
     }
 
     public async Task<string> GetActiveProfileId(string playerId)
