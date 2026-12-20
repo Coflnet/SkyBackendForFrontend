@@ -25,6 +25,8 @@ public class MinionService
         var effects = new List<MinionEffect>();
         foreach (var minion in MinionData.Values)
         {
+            if (!minion.Products.Any(p => p.PerTime > 0))
+                continue;
             double profitPerDay = 0;
             double nbcSellPerDay = 0;
             double profitPerAction = 0;
@@ -34,11 +36,8 @@ public class MinionService
             {
                 if (product.Tag == null)
                     continue; // Skip if tag is not set
-                if (itemPrices.TryGetValue(product.Tag, out var price))
-                {
-                    profitPerAction += price * product.PerTime;
-                    npcProfitPerAction += product.NpcPrice * product.PerTime;
-                }
+                profitPerAction += itemPrices.GetValueOrDefault(product.Tag, product.NpcPrice) * product.PerTime;
+                npcProfitPerAction += product.NpcPrice * product.PerTime;
             }
             var costForTopTier = minion.Upgrade.Sum(x => x.Sum(y => y?.Tag != null && itemPrices.TryGetValue(y.Tag, out var price) ? price * y.Quanity : 0));
             // A minion only yields on every second action, so the harvest interval is twice the listed

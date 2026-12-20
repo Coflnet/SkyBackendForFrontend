@@ -335,7 +335,7 @@ public class MinionCalculator
                 experiencePerCycle += collected * perItem * query.ExperienceMultiplier;
 
             if (overflowSeconds > 0)
-                coinsPerCycle += perSecond * overflowSeconds * product.NpcPrice * query.HopperNpcShare.Value;
+                coinsPerCycle += perSecond * overflowSeconds * UnitProceeds(product.Tag, product.NpcPrice, MinionSellMode.Npc) * query.HopperNpcShare.Value;
         }
 
         var cycles = SecondsPerDay / query.OfflineSeconds;
@@ -403,10 +403,9 @@ public class MinionCalculator
                 if (ingredient.Tag != null && prices.TryGetValue(ingredient.Tag, out var price))
                 {
                     var side = mode == MinionBuyMode.InstaBuy ? price.InstaBuy : price.InstaSell;
-                    // Waiting for a buy order to fill is only an option when there is a book to fill
-                    // against; with nothing standing, buying outright is the only way to get the item.
-                    if (side <= 0)
-                        side = mode == MinionBuyMode.InstaBuy ? price.InstaSell : price.InstaBuy;
+                    // A buy order estimate can use an available sell offer when there is no bid to price it from.
+                    if (side <= 0 && mode == MinionBuyMode.BuyOrder)
+                        side = price.InstaBuy;
                     if (side > 0)
                     {
                         cost += ingredient.Quanity * side;

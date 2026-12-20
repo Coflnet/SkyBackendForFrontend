@@ -15,16 +15,13 @@ public class MinionDataTests
     {
         "Acacia", "Birch", "Blaze", "Cactus", "Carrot", "Cave Spider", "Chicken", "Clay", "Coal",
         "Cobblestone", "Cocoa Beans", "Cod", "Copper", "Cow", "Creeper", "Dark Oak", "Diamond", "Emerald",
-        "End Stone", "Enderman", "Fishing", "Flower", "Ghast", "Glowstone", "Gold", "Gravel", "Hard Stone",
+        "End Stone", "Enderman", "Flower", "Ghast", "Glowstone", "Gold", "Gravel", "Hard Stone",
         "Ice", "Inferno", "Iron", "Jungle", "Lapis", "Lily Pad", "Magma Cube", "Melon", "Mithril", "Mushroom",
         "Mycelium", "Nether Wart", "Oak", "Obsidian", "Pig", "Potato", "Pufferfish", "Pumpkin", "Quartz",
         "Rabbit", "Red Sand", "Redstone", "Revenant", "Salmon", "Sand", "Sheep", "Skeleton", "Slime", "Snow",
         "Spider", "Sponge", "Spruce", "Squid", "Sugar Cane", "Sunflower", "Sven", "Tarantula", "Tropical Fish",
         "Vampire", "Voidling", "Wheat", "Zombie"
     };
-
-    // The release notes confirm Sven's three drops, but their rates are still unverified.
-    private static readonly string[] MissingProductionRates = { "Sven" };
 
     /// <summary>Names an upgrade step may carry that are deliberately not market items.</summary>
     private static readonly string[] NonMarketRequirements = { "Coins", "Pelts", "North Stars", "Dark Auction purchase" };
@@ -34,14 +31,13 @@ public class MinionDataTests
     private static MinionService Service() => new();
 
     [Test]
-    public void TheTableCoversEveryLiveMinionExceptTheRecordedGaps()
+    public void TheTableCoversEveryLiveMinion()
     {
         var known = Service().MinionData.Keys.ToHashSet();
 
         var absent = LiveMinions.Where(m => !known.Contains($"{m} Minion")).ToArray();
 
-        absent.Should().BeEquivalentTo(MissingProductionRates,
-            "a minion the game has and the table does not is invisible to every ranking");
+        absent.Should().BeEmpty();
     }
 
     [Test]
@@ -82,6 +78,8 @@ public class MinionDataTests
 
     [TestCase("Tarantula Minion", 8, "GENERATOR_UPGRADE_STONE_TARANTULA_12")]
     [TestCase("Clay Minion", 14, "GENERATOR_UPGRADE_STONE_CLAY_12")]
+    [TestCase("Cod Minion", 15, "GENERATOR_UPGRADE_STONE_FISHING_12")]
+    [TestCase("Sven Minion", 8, "GENERATOR_UPGRADE_STONE_SVEN_12")]
     [TestCase("Oak Minion", 23, "GENERATOR_UPGRADE_STONE_OAK_12")]
     [TestCase("Lily Pad Minion", 15, "GENERATOR_UPGRADE_STONE_LILY_PAD_12")]
     [TestCase("Sunflower Minion", 13, "COMPACTED_SUNFLOWER")]
@@ -99,6 +97,8 @@ public class MinionDataTests
     [TestCase("Rabbit", 11, "ENCHANTED_COOKED_RABBIT", 8)]
     [TestCase("Wheat", 12, "ENCHANTED_WHEAT", 1024)]
     [TestCase("Sunflower", 5, "ENCHANTED_SUNFLOWER", 8)]
+    [TestCase("Sven", 10, "GOLDEN_TOOTH", 224)]
+    [TestCase("Sven", 10, "ENCHANTED_GOLD", 480)]
     public void UpgradeUsesCurrentIngredients(string name, int tier, string tag, int quantity)
         => Service().MinionData[name + " Minion"].Upgrade[tier - 1]
             .Should().ContainSingle(cost => cost.Tag == tag && cost.Quanity == quantity);
@@ -109,6 +109,31 @@ public class MinionDataTests
         foreach (var minion in Service().MinionData.Values)
             foreach (var product in minion.Products)
                 product.Tag.Should().NotBeNullOrEmpty($"{minion.Name} produces {product.ItemName}");
+    }
+
+    [Test]
+    public void SvenCarriesKnownOutputsWithoutAssumingTheirRates()
+    {
+        var products = Service().MinionData["Sven Minion"].Products;
+
+        products.Select(p => p.Tag).Should().BeEquivalentTo(["LEATHER", "MUTTON", "GOLD_INGOT"]);
+        products.Should().OnlyContain(p => p.PerTime == 0);
+    }
+
+    [TestCase("Chicken", "EGG")]
+    [TestCase("Gravel", "FLINT")]
+    [TestCase("Iron", "IRON_INGOT")]
+    [TestCase("Gold", "GOLD_INGOT")]
+    public void UpgradeOutputsAreExcludedFromTheBaseProductionTable(string minion, string tag)
+        => Service().MinionData[minion + " Minion"].Products.Should().NotContain(p => p.Tag == tag);
+
+    [Test]
+    public void FlowersAccountForOneItemPerHarvest()
+    {
+        var products = Service().MinionData["Flower Minion"].Products;
+
+        products.Should().HaveCount(13);
+        products.Sum(p => p.PerTime).Should().BeApproximately(1, 1e-9);
     }
 
     /// <summary>

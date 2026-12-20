@@ -166,6 +166,18 @@ public class MinionCalculatorTests
         orderCost.Should().Be(80 * 1);
     }
 
+    [Test]
+    public void InstantBuyRequiresASellOffer()
+    {
+        var calculator = new MinionCalculator(Prices(("COBBLESTONE", 0, 1)));
+
+        var (cost, missing, unpriced) = calculator.SetupCost(Cobblestone(), 1, MinionBuyMode.InstaBuy);
+        cost.Should().Be(0);
+        missing.Should().BeEmpty();
+        unpriced.Should().Equal("80x Cobblestone");
+        calculator.SetupCost(Cobblestone(), 1, MinionBuyMode.BuyOrder).Cost.Should().Be(80);
+    }
+
     /// <summary>
     /// Pelts, north stars and a dark-auction-only minion have no bazaar price. Skipping them silently
     /// is what makes an unreachable tier look free, so they come back named.
