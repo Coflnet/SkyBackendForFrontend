@@ -47,7 +47,7 @@ public partial class AverageTimeToSellDetailedFlipFilter : VolumeDetailedFlipFil
             case 'h':
                 return 1 / (number / 24);
             case 'd':
-                return number;
+                return 1 / number;
             case 'w':
                 return 1 / (number * 7);
         }

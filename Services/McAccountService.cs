@@ -64,7 +64,7 @@ namespace Coflnet.Sky.Commands
                 throw;
             }
         }
-        public async Task<Coflnet.Sky.McConnect.Models.User> GetUserId(string mcId)
+        public virtual async Task<Coflnet.Sky.McConnect.Models.User> GetUserId(string mcId)
         {
             return await ExecuteUserRequest(new RestRequest("connect/minecraft/{mcId}", Method.Get)
                                 .AddUrlSegment("mcId", mcId));
