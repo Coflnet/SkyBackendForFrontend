@@ -55,6 +55,111 @@ public class SettingsDiffer
         return new SettingsDiffer().ApplyDiff(userConfig, difference);
     }
 
+    /// <summary>
+    /// Moves <paramref name="mine"/> (changed in place) from what the loaded config version supplied to what the updated one supplies.
+    /// Settings and list entries the user changed since stay. Hotkeys and <see cref="FlipSettings.Filters"/> are not merged.
+    /// </summary>
+    public static FlipSettings MergeKeepingUserChanges(FlipSettings mine, FlipSettings loaded, FlipSettings updated, bool skipSettings = false)
+    {
+        var blockExport = mine.BlockExport || updated.BlockExport;
+        mine.BlackList = MergeList(mine.BlackList, loaded.BlackList, updated.BlackList);
+        mine.WhiteList = MergeList(mine.WhiteList, loaded.WhiteList, updated.WhiteList);
+        // otherwise the matchers of the previous lists are kept
+        mine.ClearListMatchers();
+        if (!skipSettings)
+        {
+            MergeFields(mine, loaded, updated);
+            MergeFields(mine.ModSettings, loaded.ModSettings, updated.ModSettings);
+            MergeFields(mine.Visibility, loaded.Visibility, updated.Visibility);
+        }
+        // metadata describes the config, it is never a change of the user
+        mine.PublishedAs = updated.PublishedAs;
+        mine.UsedVersion = updated.UsedVersion;
+        mine.BasedConfig = updated.BasedConfig;
+        mine.Changer = updated.Changer;
+        mine.BlockExport = blockExport;
+        return mine;
+    }
+
+    private static void MergeFields<T>(T mine, T loaded, T updated)
+    {
+        // without all three it is unknown what the user changed
+        if (mine == null || loaded == null || updated == null)
+            return;
+        foreach (var field in typeof(T).GetFields().Where(IsDiffable))
+        {
+            var current = field.GetValue(mine);
+            var previous = field.GetValue(loaded);
+            var next = field.GetValue(updated);
+            if (Equals(current, previous))
+                field.SetValue(mine, next);
+            else if (current is LowPricedAuction.FinderType finders)
+                field.SetValue(mine, MergeFinders(finders, (LowPricedAuction.FinderType)previous, (LowPricedAuction.FinderType)next));
+        }
+    }
+
+    private static LowPricedAuction.FinderType MergeFinders(
+        LowPricedAuction.FinderType mine, LowPricedAuction.FinderType loaded, LowPricedAuction.FinderType updated)
+    {
+        mine = Effective(mine);
+        loaded = Effective(loaded);
+        var added = mine & ~loaded;
+        var removed = loaded & ~mine;
+        var merged = (Effective(updated) | added) & ~removed;
+        // no finder at all would select the default ones
+        return merged == LowPricedAuction.FinderType.UNKOWN ? mine : merged;
+
+        static LowPricedAuction.FinderType Effective(LowPricedAuction.FinderType finders)
+            => finders == LowPricedAuction.FinderType.UNKOWN ? LowPricedAuction.FinderType.SNIPERS : finders;
+    }
+
+    private static List<ListEntry> MergeList(List<ListEntry> mine, List<ListEntry> loaded, List<ListEntry> updated)
+    {
+        var mineLookup = (mine ?? []).ToLookup(GetMergeKey);
+        var loadedLookup = (loaded ?? []).ToLookup(GetMergeKey);
+        var updatedLookup = (updated ?? []).ToLookup(GetMergeKey);
+        return mineLookup.Concat(updatedLookup).Select(g => g.Key).Distinct()
+            .SelectMany(key => MergeEntries(mineLookup[key].ToList(), loadedLookup[key].ToList(), updatedLookup[key].ToList()))
+            .ToList();
+    }
+
+    /// <summary>
+    /// An entry of a config overrides the one of its base no matter its profit filters, so both are the same entry
+    /// </summary>
+    private static string GetMergeKey(ListEntry entry)
+    {
+        string[] ignore = ["MinProfit", "Profit", "ProfitPercentage", "MinProfitPercentage", "EstProfitPerHour"];
+        return GetKey(new ListEntry
+        {
+            ItemTag = entry.ItemTag,
+            Tags = entry.Tags?.Where(t => t != "from BaseConfig").ToList(),
+            filter = entry.filter?.Where(f => !ignore.Contains(f.Key, System.StringComparer.OrdinalIgnoreCase)).ToDictionary(f => f.Key, f => f.Value)
+        });
+    }
+
+    /// <summary>
+    /// Entries sharing a key can't be told apart, so new ones are only added when the user changed none of those they replace
+    /// </summary>
+    private static IEnumerable<ListEntry> MergeEntries(List<ListEntry> mine, List<ListEntry> loaded, List<ListEntry> updated)
+    {
+        var replaced = loaded.Where(e => !updated.Contains(e)).ToList();
+        var added = replaced.All(mine.Contains)
+            ? updated.Where(e => !loaded.Contains(e) && !mine.Contains(e)).Select(e => e.Clone())
+            : [];
+        return mine.Where(e => !replaced.Contains(e)).Select(AsPublished).Concat(added);
+
+        ListEntry AsPublished(ListEntry entry)
+        {
+            // equal entries can still have another key, after moving between the config and its base or reordering filters
+            var current = updated.Find(entry.Equals);
+            if (current == null)
+                return entry;
+            entry.Tags = current.Tags;
+            entry.filter = current.filter;
+            return entry;
+        }
+    }
+
     public FlipSettings ApplyDiff(FlipSettings settings, SettingsDiff settingsDiff, bool skipNonfilter = false)
     {
         var updater = new SettingsUpdater();
@@ -127,24 +232,18 @@ public class SettingsDiffer
                 // add the entry to the blacklist added list
                 added.Add(entry);
             }
-            else
+            else if (!oldLookup[elementKey].Contains(entry))
             {
-                // get the old entry
-                var oldEntry = oldLookup[elementKey].First();
-                // if the entries are not equal
-                if (!entry.Equals(oldEntry))
-                {
-                    // add the entry to the blacklist changed list
-                    changed[elementKey] = entry;
-                }
+                // add the entry to the blacklist changed list
+                changed[elementKey] = entry;
             }
         }
         // iterate over all old blacklist entries
         foreach (var entry in oldBlacklist)
         {
             var elementKey = GetKey(entry);
-            // if the entry is not in the new blacklist
-            if (!newBlacklist.Any(e => GetKey(e) == elementKey))
+            // if the entry is not in the new blacklist and not replaced
+            if (!newBlacklist.Contains(entry) && !changed.ContainsKey(elementKey))
             {
                 // add the entry to the blacklist removed list
                 removed.Add(entry);
@@ -174,20 +273,15 @@ public class SettingsDiffer
         {
             return;
         }
-        foreach (var property in typeof(T).GetFields())
+        foreach (var property in typeof(T).GetFields().Where(IsDiffable))
         {
-            // if object continue
-            if (property.FieldType.IsClass && property.FieldType != typeof(string))
-            {
-                continue;
-            }
             // get the value of the property in the old settings
             var oldValue = property.GetValue(oldSettings);
             // get the value of the property in the new settings
             var newValue = property.GetValue(newSettings);
-            var dataMembername = property.GetCustomAttribute<DataMemberAttribute>()?.Name;
+            var dataMembername = property.GetCustomAttribute<DataMemberAttribute>().Name;
             // if the values are not equal
-            if (!Equals(oldValue, newValue) && dataMembername != null
+            if (!Equals(oldValue, newValue)
                 && !dataMembername.Equals(
                     "blockExport", System.StringComparison.OrdinalIgnoreCase))
             {
@@ -196,6 +290,10 @@ public class SettingsDiffer
             }
         }
     }
+
+    private static bool IsDiffable(FieldInfo field) =>
+        (!field.FieldType.IsClass || field.FieldType == typeof(string))
+        && field.GetCustomAttribute<DataMemberAttribute>()?.Name != null;
 
     public class SettingsDiff
     {
