@@ -156,6 +156,11 @@ public enum DescriptionField
         "by our self learning price model",
         "Enable its estimate with this")]
     AiEstimate,
+    [FieldDescription(
+        "The fee for listing the item as BIN",
+        "at its recommended price, which is",
+        "the AI estimate or else the median")]
+    EstimatedAhFee,
     // anything over 9000 gets hidden
     BAZAAR_COST = 9001
 }
