@@ -316,14 +316,14 @@ namespace Coflnet.Sky.Commands.Shared
             if (flip.LowestBin == 0 && (settings.Visibility.LowestBin || settings.Visibility.SecondLowestBin || settings.BasedOnLBin))
             {
                 var lowestBin = await GetLowestBin(flip.Auction).ConfigureAwait(false);
-                flip.LowestBin = lowestBin?.FirstOrDefault()?.Price;
-                flip.SecondLowestBin = lowestBin?.Count >= 2 ? lowestBin[1].Price : 0L;
+                flip.LowestBin = lowestBin?.Lowest;
+                flip.SecondLowestBin = lowestBin?.SecondLowest ?? 0;
                 if (settings.BasedOnLBin)
                     flip.MedianPrice = flip.LowestBin ?? flip.MedianPrice;
             }
         }
 
-        public static async Task<List<ItemPrices.AuctionPreview>> GetLowestBin(SaveAuction auction)
+        public static async Task<Api.Client.Model.BinResponse> GetLowestBin(SaveAuction auction)
         {
             var filters = new Dictionary<string, string>();
             var ulti = auction.Enchantments.Where(e => Constants.RelevantEnchants.Any(rel => rel.Type == e.Type && rel.Level <= e.Level)).FirstOrDefault();
@@ -337,11 +337,17 @@ namespace Coflnet.Sky.Commands.Shared
                 filters["Reforge"] = auction.Reforge.ToString();
             }
             filters["Rarity"] = auction.Tier.ToString();
-            var auctionsApi = DiHandler.GetService<Coflnet.Sky.Api.Client.Api.IAuctionsApi>();
-            var exactLowest = await auctionsApi.ApiAuctionsTagItemTagActiveBinGetAsync(auction.Tag, filters);
-            if (exactLowest?.Count > 1)
-                return exactLowest.Select(a => new ItemPrices.AuctionPreview() { Price = Math.Max(a.StartingBid, a.HighestBidAmount), Uuid = a.Uuid, End = a.End, Seller = a.AuctioneerId }).ToList();
-            return await ItemPrices.GetLowestBin(auction.Tag, auction.Tier);
+            var pricesApi = DiHandler.GetService<Api.Client.Api.IPricesApi>();
+            foreach (var filter in new[] { filters, new() { ["Rarity"] = filters["Rarity"] } })
+            {
+                var bin = await pricesApi.ApiItemPriceItemTagBinGetAsync(auction.Tag, filter);
+                // the flip itself is listed as well, comparing it to its own price would hide the profit
+                if (bin.Uuid == auction.Uuid)
+                    bin = new(bin.SecondLowest, "");
+                if (bin.Lowest > 0)
+                    return bin;
+            }
+            return null;
         }
 
         /// <summary>
