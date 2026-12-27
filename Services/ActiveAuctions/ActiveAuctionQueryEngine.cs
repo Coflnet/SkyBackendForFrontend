@@ -94,15 +94,14 @@ public static class ActiveAuctionQueryEngine
         if (lists.Count > 0)
         {
             if (hasTags)
-                lists.Add(Sorted(tags.Distinct().Where(snapshot.ByTag.ContainsKey).Select(t => snapshot.ByTag[t])));
+                lists.Add(Sorted(IndicesOf(snapshot, tags)));
             else if (query.SellerId != null)
                 lists.Add(snapshot.BySeller.TryGetValue(query.SellerId, out var seller) ? seller : Array.Empty<int>());
             return Intersect(lists).Select(i => snapshot.All[i]);
         }
         if (hasTags)
         {
-            return tags.Distinct().Where(snapshot.ByTag.ContainsKey)
-                .SelectMany(t => snapshot.ByTag[t]).Select(i => snapshot.All[i]);
+            return IndicesOf(snapshot, tags).SelectMany(l => l).Select(i => snapshot.All[i]);
         }
         if (query.SellerId != null)
         {
@@ -111,6 +110,13 @@ public static class ActiveAuctionQueryEngine
                 : Enumerable.Empty<SaveAuction>();
         }
         return snapshot.All;
+    }
+
+    /// <summary>The passed tags are upper case, but some item tags contain lower case letters (POTION_wisp_ice)</summary>
+    private static IEnumerable<int[]> IndicesOf(ActiveAuctionSnapshot snapshot, IEnumerable<string> tags)
+    {
+        var wanted = tags.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        return snapshot.ByTag.Where(t => wanted.Contains(t.Key)).Select(t => t.Value);
     }
 
     private static int[] Sorted(IEnumerable<int[]> parts)

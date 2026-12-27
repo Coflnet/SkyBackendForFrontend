@@ -12,7 +12,7 @@ namespace Coflnet.Sky.Commands.Shared;
 
 public class ActiveAuctionQueryEngineTests
 {
-    private static readonly string[] Tags = { "A_ONE", "B_TWO", "C_THREE", "D_FOUR", "E_FIVE", "F_SIX" };
+    private static readonly string[] Tags = { "A_ONE", "B_TWO", "C_THREE", "D_FOUR", "E_FIVE", "POTION_wisp_ice" };
     private static readonly DateTime Now = DateTime.UtcNow;
     private ActiveAuctionSnapshot snapshot;
     private FilterEngine filterEngine;
@@ -114,6 +114,18 @@ public class ActiveAuctionQueryEngineTests
         result.TagCounts.Values.Sum().Should().Be(result.TotalCount);
         result.TagCounts.Values.Should().OnlyContain(c => c > 3);
         result.ResolvedTags.Should().BeEquivalentTo(tags);
+    }
+
+    [TestCase(false)]
+    [TestCase(true)]
+    public void TagWithLowerCaseLettersIsFound(bool withFilter)
+    {
+        var filters = withFilter ? new Dictionary<string, string> { { "Rarity", "EPIC" } } : null;
+
+        // the query service passes the tags in upper case
+        var result = Run(Q(perTag: 1), new[] { "POTION_WISP_ICE" }, filters);
+
+        result.Items.Select(i => i.Tag).Should().Equal("POTION_wisp_ice");
     }
 
     [Test]
