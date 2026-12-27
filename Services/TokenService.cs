@@ -1,6 +1,12 @@
 using System;
+using System.Collections.Generic;
+using System.Globalization;
 using System.IdentityModel.Tokens.Jwt;
+using System.Linq;
 using System.Security.Claims;
+using System.Threading.Tasks;
+using Coflnet.Sky.Core;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Tokens;
@@ -12,6 +18,7 @@ namespace Coflnet.Sky.Commands.Shared;
 /// </summary>
 public class TokenService
 {
+    private const string UserIdClaim = "userId";
     private IConfiguration config;
     private ILogger<TokenService> logger;
 
@@ -24,17 +31,24 @@ public class TokenService
     /// <summary>
     /// Creates a new token for the given user
     /// </summary>
-    /// <param name="email">The user to create the token for</param>
+    /// <param name="userId">The numeric id of the account the token opens</param>
+    /// <param name="email">The email of the user, read by the website and by services not yet reading the id</param>
     /// <returns>The token</returns>
-    public string CreateToken(string email)
+    public string CreateToken(int userId, string email)
     {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(userId);
         SigningCredentials creds = GetCreds();
         var randomTokenId = Guid.NewGuid().ToString();
 
         var token = new JwtSecurityToken(
             issuer: config["JWT_ISSUER"],
             audience: config["JWT_AUDIENCE"],
-            claims: new[] { new Claim("email", email), new Claim("tokenId", randomTokenId) },
+            claims: new[]
+            {
+                new Claim("email", email),
+                new Claim("tokenId", randomTokenId),
+                new Claim(UserIdClaim, userId.ToString(CultureInfo.InvariantCulture))
+            },
             expires: DateTime.Now.AddDays(7),
             signingCredentials: creds);
 
@@ -87,44 +101,94 @@ public class TokenService
     /// <exception cref="SecurityTokenException">Thrown if the token is invalid</exception>
     public string GetEmailFromToken(string token)
     {
-        var principal = ValidateToken(token);
-        var emailClaim = principal.FindFirst(c => c.Type == "email" || c.Type == ClaimTypes.Email);
-        if (string.IsNullOrWhiteSpace(emailClaim?.Value))
-            throw new SecurityTokenException("Token does not contain an email claim");
-        return emailClaim.Value;
+        return GetEmail(ValidateToken(token))
+            ?? throw new SecurityTokenException("Token does not contain an email claim");
     }
 
     /// <summary>
-    /// Tries to get the email from a token string
+    /// Checks whether the given token is a valid session issued by <see cref="CreateToken"/>
     /// </summary>
-    /// <param name="token">The token to get the email from</param>
-    /// <param name="email">The email of the user</param>
-    /// <returns>True if the token is valid, false otherwise</returns>
-    /// <exception cref="ArgumentException">Thrown if the token is invalid</exception>
-    public bool TryGetEmailFromToken(string token, out string email)
+    /// <param name="token">The token to check</param>
+    /// <param name="session">The claims to pass to <see cref="GetSessionUser"/></param>
+    /// <returns>True if the token is a valid session, false for any other token</returns>
+    public bool TryGetSession(string token, out ClaimsPrincipal session)
     {
+        session = null;
         try
         {
-            email = GetEmailFromToken(token);
+            session = ValidateToken(token);
             return true;
         }
         catch (SecurityTokenMalformedException)
         {
             logger.LogDebug("Malformed session token");
-            email = null;
             return false;
         }
         catch (SecurityTokenException)
         {
-            email = null;
             return false;
         }
         catch (ArgumentException)
         {
-            email = null;
             return false;
         }
     }
+
+    /// <summary>
+    /// Loads the account a session belongs to
+    /// </summary>
+    /// <param name="session">The claims from <see cref="TryGetSession"/></param>
+    /// <returns>The account, null if it does not exist</returns>
+    /// <exception cref="CoflnetException">Thrown if the session does not name exactly one account</exception>
+    public async Task<GoogleUser> GetSessionUser(ClaimsPrincipal session)
+    {
+        var ids = session.FindAll(UserIdClaim).ToList();
+        if (ids.Count > 0)
+            return await FindUserById(ParseUserId(ids));
+
+        // sessions issued before the id was added only name the email, which is not unique
+        var email = GetEmail(session) ?? throw InvalidSession();
+        var users = await FindUsersByEmail(email);
+        if (users.Count > 1)
+            throw InvalidSession();
+        return users.FirstOrDefault();
+    }
+
+    /// <summary>
+    /// Loads the account with the given id
+    /// </summary>
+    protected virtual async Task<GoogleUser> FindUserById(int userId)
+    {
+        using var context = new HypixelContext();
+        return await context.Users.FirstOrDefaultAsync(u => u.Id == userId);
+    }
+
+    /// <summary>
+    /// Loads the accounts with the given email, at most two as that is enough to know it is ambiguous
+    /// </summary>
+    protected virtual async Task<List<GoogleUser>> FindUsersByEmail(string email)
+    {
+        using var context = new HypixelContext();
+        return await context.Users.Where(u => u.Email == email).Take(2).ToListAsync();
+    }
+
+    private static int ParseUserId(List<Claim> ids)
+    {
+        if (ids.Count == 1
+            && int.TryParse(ids[0].Value, NumberStyles.None, CultureInfo.InvariantCulture, out var userId)
+            && userId > 0)
+            return userId;
+        throw InvalidSession();
+    }
+
+    private static string GetEmail(ClaimsPrincipal session)
+    {
+        var email = session.FindFirst(c => c.Type == "email" || c.Type == ClaimTypes.Email)?.Value;
+        return string.IsNullOrWhiteSpace(email) ? null : email;
+    }
+
+    private static CoflnetException InvalidSession() =>
+        new("invalid_token", "This login does not clearly belong to one account, please sign in with Google again");
 
     private static string NormalizeToken(string token)
     {

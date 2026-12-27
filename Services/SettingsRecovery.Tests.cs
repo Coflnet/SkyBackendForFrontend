@@ -58,7 +58,7 @@ public class SettingsRecoveryTests
         config["JWT_SECRET"] = new string('x', 32);
         var service = new TokenService(config, logger.Object);
         const string input = "bad-test-credential";
-        Assert.That(service.TryGetEmailFromToken(input, out _), Is.False);
+        Assert.That(service.TryGetSession(input, out _), Is.False);
         foreach (var call in logger.Invocations)
             Assert.That(string.Join(" ", call.Arguments), Does.Not.Contain(input));
     }
