@@ -54,7 +54,7 @@ namespace Coflnet.Sky.Commands.Shared
         public static long ProfitAfterFees(long targetPrice, long cost, LowPricedAuction.FinderType finder = default)
         {
             // bazaar tax https://hypixelskyblock.minecraft.wiki/w/Bazaar
-            float reduction = finder == LowPricedAuction.FinderType.Bazaar ? 1.25f : GetFeeRateForStartingBid(targetPrice);
+            var reduction = finder == LowPricedAuction.FinderType.Bazaar ? 1.25 : GetFeeRateForStartingBid(targetPrice);
             return (long)(targetPrice * (100 - reduction) / 100 - cost);
         }
 
@@ -65,12 +65,12 @@ namespace Coflnet.Sky.Commands.Shared
         /// Percent charged for listing a BIN auction, tiers checked in game 2026-12-28, see
         /// https://hypixelskyblock.minecraft.wiki/w/Auction_House
         /// </summary>
-        public static float GetListingFeeRate(long price) => price < 10_000_000 ? 1 : price < 100_000_000 ? 2 : 2.5f;
+        public static double GetListingFeeRate(long price) => price < 10_000_000 ? 1 : price < 100_000_000 ? 2 : 2.5;
 
         /// <summary>
         /// Percent lost to listing and claiming
         /// </summary>
-        public static float GetFeeRateForStartingBid(long targetPrice, DateTime? date = null)
+        public static double GetFeeRateForStartingBid(long targetPrice, DateTime? date = null)
         {
             date ??= DateTime.UtcNow;
             var hoursSince = (date.Value - DerpyStart).TotalHours;
@@ -81,7 +81,7 @@ namespace Coflnet.Sky.Commands.Shared
                 reduction += 1;
             // claiming costs 1% above 1M (derpy 4xes it) and always leaves the seller at least 1M
             if (targetPrice > 1_000_000)
-                reduction += Math.Min(isDerpy && !isAura ? 4 : 1, 100 - 100_000_000f / targetPrice);
+                reduction += Math.Min(isDerpy && !isAura ? 4 : 1, 100 - 100_000_000d / targetPrice);
             return reduction;
         }
 
