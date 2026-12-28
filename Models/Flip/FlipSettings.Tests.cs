@@ -120,13 +120,14 @@ namespace Coflnet.Sky.Commands.Shared
         }
 
         [Test]
-        public void DisplayedProfitKeepsBazaarFees()
+        public void BazaarFlipsPayBazaarTax()
         {
             flipA.Finder = LowPricedAuction.FinderType.Bazaar;
-            flipA.MedianPrice = 100_000_000;
-            flipA.Auction.StartingBid = 95_000_000;
+            flipA.MedianPrice = 1_000_000;
+            flipA.Auction.StartingBid = 940_000;
             settings.GetPrice(flipA, out _, out var profit);
-            profit.Should().Be(3_000_000);
+            profit.Should().Be(47_500);
+            flipA.Profit.Should().Be(47_500);
         }
 
         private static void CreateLookup(FlipInstance flip)

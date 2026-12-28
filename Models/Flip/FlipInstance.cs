@@ -47,13 +47,14 @@ namespace Coflnet.Sky.Commands.Shared
             {
                 var targetPrice = Target;
                 var cost = LastKnownCost;
-                return ProfitAfterFees(targetPrice, cost);
+                return ProfitAfterFees(targetPrice, cost, Finder);
             }
         }
 
-        public static long ProfitAfterFees(long targetPrice, long cost)
+        public static long ProfitAfterFees(long targetPrice, long cost, LowPricedAuction.FinderType finder = default)
         {
-            float reduction = GetFeeRateForStartingBid(targetPrice);
+            // bazaar tax https://hypixelskyblock.minecraft.wiki/w/Bazaar
+            float reduction = finder == LowPricedAuction.FinderType.Bazaar ? 1.25f : GetFeeRateForStartingBid(targetPrice);
             return (long)(targetPrice * (100 - reduction) / 100 - cost);
         }
 
