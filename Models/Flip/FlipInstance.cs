@@ -47,39 +47,41 @@ namespace Coflnet.Sky.Commands.Shared
             {
                 var targetPrice = Target;
                 var cost = LastKnownCost;
-                return ProfitAfterFees(targetPrice, cost);
+                return ProfitAfterFees(targetPrice, cost, Finder);
             }
         }
 
-        public static long ProfitAfterFees(long targetPrice, long cost)
+        public static long ProfitAfterFees(long targetPrice, long cost, LowPricedAuction.FinderType finder = default)
         {
-            float reduction = GetFeeRateForStartingBid(targetPrice);
+            // bazaar tax https://hypixelskyblock.minecraft.wiki/w/Bazaar
+            var reduction = finder == LowPricedAuction.FinderType.Bazaar ? 1.25 : GetFeeRateForStartingBid(targetPrice);
             return (long)(targetPrice * (100 - reduction) / 100 - cost);
         }
 
         public readonly static DateTime DerpyStart = new DateTime(2024, 8, 26, 7, 15, 0);
         public readonly static DateTime AuraStart = new DateTime(2025, 11, 22);
         public readonly static DateTime AuraEnd = new DateTime(2026, 1, 19, 19, 15, 0);
-        public static float GetFeeRateForStartingBid(long targetPrice, DateTime? date = null)
+        /// <summary>
+        /// Percent charged for listing a BIN auction, tiers checked in game 2026-12-28, see
+        /// https://hypixelskyblock.minecraft.wiki/w/Auction_House
+        /// </summary>
+        public static double GetListingFeeRate(long price) => price < 10_000_000 ? 1 : price < 100_000_000 ? 2 : 2.5;
+
+        /// <summary>
+        /// Percent lost to listing and claiming
+        /// </summary>
+        public static double GetFeeRateForStartingBid(long targetPrice, DateTime? date = null)
         {
             date ??= DateTime.UtcNow;
             var hoursSince = (date.Value - DerpyStart).TotalHours;
             var isDerpy = (hoursSince % (124 * 24)) < 124 && hoursSince > 0;
-            var reduction = 2f;
-            if (targetPrice > 10_000_000)
-                reduction = 3;
-            if (targetPrice >= 100_000_000)
-                reduction = 3.5f;
-            if (date >= AuraStart && date < AuraEnd)
-            {
+            var isAura = date >= AuraStart && date < AuraEnd;
+            var reduction = GetListingFeeRate(targetPrice);
+            if (isAura)
                 reduction += 1;
-                return reduction; // Aura adds 1%
-            }
-            if (isDerpy && targetPrice >= 1_000_000)
-            {
-                // derpy 4xes the claiming tax
-                reduction += 3;
-            }
+            // claiming costs 1% above 1M (derpy 4xes it) and always leaves the seller at least 1M
+            if (targetPrice > 1_000_000)
+                reduction += Math.Min(isDerpy && !isAura ? 4 : 1, 100 - 100_000_000d / targetPrice);
             return reduction;
         }
 
