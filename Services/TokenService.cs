@@ -1,6 +1,9 @@
 using System;
+using System.Globalization;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
+using System.Threading.Tasks;
+using Coflnet.Sky.Core;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.Tokens;
@@ -24,9 +27,10 @@ public class TokenService
     /// <summary>
     /// Creates a new token for the given user
     /// </summary>
-    /// <param name="email">The user to create the token for</param>
+    /// <param name="userId">The account ID</param>
+    /// <param name="email">The account email</param>
     /// <returns>The token</returns>
-    public string CreateToken(string email)
+    public string CreateToken(int userId, string email)
     {
         SigningCredentials creds = GetCreds();
         var randomTokenId = Guid.NewGuid().ToString();
@@ -34,7 +38,11 @@ public class TokenService
         var token = new JwtSecurityToken(
             issuer: config["JWT_ISSUER"],
             audience: config["JWT_AUDIENCE"],
-            claims: new[] { new Claim("email", email), new Claim("tokenId", randomTokenId) },
+            claims: [
+                new Claim("userId", userId.ToString(CultureInfo.InvariantCulture)),
+                new Claim("email", email),
+                new Claim("tokenId", randomTokenId)
+            ],
             expires: DateTime.Now.AddDays(7),
             signingCredentials: creds);
 
@@ -87,44 +95,57 @@ public class TokenService
     /// <exception cref="SecurityTokenException">Thrown if the token is invalid</exception>
     public string GetEmailFromToken(string token)
     {
-        var principal = ValidateToken(token);
-        var emailClaim = principal.FindFirst(c => c.Type == "email" || c.Type == ClaimTypes.Email);
-        if (string.IsNullOrWhiteSpace(emailClaim?.Value))
+        var email = GetEmail(ValidateToken(token));
+        if (string.IsNullOrWhiteSpace(email))
             throw new SecurityTokenException("Token does not contain an email claim");
-        return emailClaim.Value;
+        return email;
     }
 
+    private static string GetEmail(ClaimsPrincipal session) =>
+        session.FindFirst(c => c.Type == "email" || c.Type == ClaimTypes.Email)?.Value;
+
     /// <summary>
-    /// Tries to get the email from a token string
+    /// Checks whether the token is a valid session issued by <see cref="CreateToken"/>
     /// </summary>
-    /// <param name="token">The token to get the email from</param>
-    /// <param name="email">The email of the user</param>
-    /// <returns>True if the token is valid, false otherwise</returns>
-    /// <exception cref="ArgumentException">Thrown if the token is invalid</exception>
-    public bool TryGetEmailFromToken(string token, out string email)
+    public bool TryGetSession(string token, out ClaimsPrincipal session)
     {
         try
         {
-            email = GetEmailFromToken(token);
-            return true;
+            session = ValidateToken(token);
+            if (session.FindFirst("userId") != null || !string.IsNullOrWhiteSpace(GetEmail(session)))
+                return true;
         }
         catch (SecurityTokenMalformedException)
         {
             logger.LogDebug("Malformed session token");
-            email = null;
-            return false;
         }
-        catch (SecurityTokenException)
+        catch (Exception e) when (e is SecurityTokenException or ArgumentException)
         {
-            email = null;
-            return false;
         }
-        catch (ArgumentException)
-        {
-            email = null;
-            return false;
-        }
+        session = null;
+        return false;
     }
+
+    /// <summary>
+    /// Loads the account the session was issued for, null if it no longer exists
+    /// </summary>
+    public Task<GoogleUser> GetSessionUser(ClaimsPrincipal session)
+    {
+        var id = session.FindFirst("userId");
+        if (id != null)
+            return GetUserById(int.Parse(id.Value, CultureInfo.InvariantCulture));
+
+        // Sessions issued before userId existed. Delete 8 days after the last old issuer is gone.
+        return GetUserByEmail(GetEmail(session));
+    }
+
+    protected virtual async Task<GoogleUser> GetUserById(int userId)
+    {
+        using var context = new HypixelContext();
+        return await context.Users.FindAsync(userId);
+    }
+
+    protected virtual Task<GoogleUser> GetUserByEmail(string email) => UserService.Instance.GetUserByEmail(email);
 
     private static string NormalizeToken(string token)
     {
