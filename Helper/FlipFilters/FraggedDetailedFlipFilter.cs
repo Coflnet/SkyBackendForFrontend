@@ -8,7 +8,7 @@ namespace Coflnet.Sky.Commands.Shared
     {
         public override Expression<Func<FlipInstance, bool>> GetStateExpression(bool target)
         {
-            return a => a.Tag.StartsWith("STARRED_");
+            return a => a.Tag.StartsWith("STARRED_") == target;
         }
     }
 }

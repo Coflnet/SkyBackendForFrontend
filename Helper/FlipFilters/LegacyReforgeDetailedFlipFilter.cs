@@ -15,6 +15,6 @@ public class LegacyReforgeDetailedFlipFilter : BoolDetailedFlipFilter
         var generalReforges = new HashSet<ItemReferences.Reforge> {
             ItemReferences.Reforge.Hurtful, ItemReferences.Reforge.Demonic, ItemReferences.Reforge.Forceful, ItemReferences.Reforge.Strong,
             ItemReferences.Reforge.rich_sword, ItemReferences.Reforge.odd_bow};
-        return a => generalReforges.Contains(a.Auction.Reforge);
+        return a => generalReforges.Contains(a.Auction.Reforge) == target;
     }
 }
